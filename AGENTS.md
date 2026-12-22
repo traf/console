@@ -40,6 +40,7 @@ Sources/
 Resources/            App icon, fonts, Info.plist
 Tests/                What breaks quietly
 docs/macos.md         macOS behavior we learned the hard way
+assets/               Launch video and the code that films it. Not part of the app
 ```
 
 Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities never import the app or each other.
