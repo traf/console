@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
 ICONS = ROOT / "docs/icons"
 TODO = "TODO: say what it does"
+COLUMNS = 4
+LONGEST = 24  # characters, so every line fits its column
+WIDTH = 300  # more than fits, so GitHub fills the page instead of shrinking the table to its text
 GREY = "#848D97"  # readable on GitHub's light and dark pages
 
 
@@ -38,7 +41,7 @@ def slug(title):
 
 def cell(title, text):
     return (
-        f'<td width="50%" valign="top"><br><img src="docs/icons/{slug(title)}.svg" width="24" height="24" alt="">'
+        f'<td width="{WIDTH}" valign="top" nowrap><br><img src="docs/icons/{slug(title)}.svg" width="24" height="24" alt="">'
         f"<br><br><b>{escape(title)}</b><br>{text}<br><br></td>\n"
     )
 
@@ -52,7 +55,9 @@ def sync():
     cards = [feature for group in features() for feature in sorted(group, key=order)]
 
     cells = [cell(title, text.get(title, TODO)) for title, _ in cards]
-    rows = "".join(f"<tr>\n{''.join(cells[i:i + 2])}</tr>\n" for i in range(0, len(cells), 2))
+    # A body per row, or GitHub tints every second one.
+    rows = "".join(
+        f"<tbody>\n<tr>\n{''.join(cells[i:i + COLUMNS])}</tr>\n</tbody>\n" for i in range(0, len(cells), COLUMNS))
     files = {README: readme.replace(table[0], f"<table>\n{rows}</table>")}
     source = (ROOT / "Sources/ConsoleKit/Support/Icon.swift").read_text()
     for title, icon in cards:
@@ -68,6 +73,8 @@ def sync():
         file.write_text(files[file])
     if TODO in files[README]:
         sys.exit("readme: new feature. Replace the TODO in README.md with one short line")
+    if long := [title for title, line in text.items() if len(unescape(line)) > LONGEST]:
+        sys.exit(f"readme: keep these to {LONGEST} characters, so every card is one line: {', '.join(long)}")
     if stale or changed:
         sys.exit("readme: updated to match the app. Look it over and run this again")
 

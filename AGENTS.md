@@ -123,7 +123,7 @@ When users would notice a change, add one bullet under **Unreleased** in `CHANGE
 Every card and reading on the panel has a card in the README. Adding, renaming or removing one isn't done until the README and changelog say so too.
 
 - `scripts/readme.py` adds, removes and orders the cards and their icons. `scripts/check.sh` runs it and fails if anything was out of step
-- Write the one line it can't: what the feature does for the user, under 50 characters, no full stop
+- Write the one line it can't: what the feature does for the user, 24 characters at most so it stays on one line, no full stop
 - When a feature starts doing more or less, update its line. The script can't notice that
 - Each **Added** or **Removed** bullet in the changelog should match a README card or its line
 

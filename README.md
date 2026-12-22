@@ -22,22 +22,22 @@
 </div>
 
 <table>
+<tbody>
 <tr>
-<td width="50%" valign="top"><br><img src="docs/icons/stim.svg" width="24" height="24" alt=""><br><br><b>Stim</b><br>Keep your display awake<br><br></td>
-<td width="50%" valign="top"><br><img src="docs/icons/stim-plus.svg" width="24" height="24" alt=""><br><br><b>Stim+</b><br>Stay awake with the lid closed<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/stim.svg" width="24" height="24" alt=""><br><br><b>Stim</b><br>Keep your display awake<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/stim-plus.svg" width="24" height="24" alt=""><br><br><b>Stim+</b><br>Awake with lid closed<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/desktop.svg" width="24" height="24" alt=""><br><br><b>Desktop</b><br>Hide icons and widgets<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/protection-override.svg" width="24" height="24" alt=""><br><br><b>Protection Override</b><br>Hide its Live Activity<br><br></td>
 </tr>
+</tbody>
+<tbody>
 <tr>
-<td width="50%" valign="top"><br><img src="docs/icons/desktop.svg" width="24" height="24" alt=""><br><br><b>Desktop</b><br>Hide desktop icons and widgets<br><br></td>
-<td width="50%" valign="top"><br><img src="docs/icons/protection-override.svg" width="24" height="24" alt=""><br><br><b>Protection Override</b><br>Hide its Live Activity and icon from your menu bar<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/memory.svg" width="24" height="24" alt=""><br><br><b>Memory</b><br>Quit the biggest apps<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/cpu.svg" width="24" height="24" alt=""><br><br><b>CPU</b><br>See how busy it is<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/disk.svg" width="24" height="24" alt=""><br><br><b>Disk</b><br>See your free space<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/junk.svg" width="24" height="24" alt=""><br><br><b>Junk</b><br>Clear caches and builds<br><br></td>
 </tr>
-<tr>
-<td width="50%" valign="top"><br><img src="docs/icons/memory.svg" width="24" height="24" alt=""><br><br><b>Memory</b><br>See and quit the biggest apps<br><br></td>
-<td width="50%" valign="top"><br><img src="docs/icons/cpu.svg" width="24" height="24" alt=""><br><br><b>CPU</b><br>See how hard your Mac is working<br><br></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><br><img src="docs/icons/disk.svg" width="24" height="24" alt=""><br><br><b>Disk</b><br>See how much space is left<br><br></td>
-<td width="50%" valign="top"><br><img src="docs/icons/junk.svg" width="24" height="24" alt=""><br><br><b>Junk</b><br>Clear caches, build files and simulators<br><br></td>
-</tr>
+</tbody>
 </table>
 
 Free and open source. Nothing leaves your Mac.
