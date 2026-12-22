@@ -7,4 +7,6 @@ Bug fixes and small improvements are welcome. For a new feature, [open an issue]
 3. Add one short bullet to [CHANGELOG.md](../CHANGELOG.md) if users would notice, starting with Added, Changed, Fixed or Removed
 4. Open a pull request with one change in it, and a screenshot if it's visible
 
+Found a security problem? [Report it privately](https://github.com/traf/console/security/advisories/new), not in an issue.
+
 You're responsible for what you submit, however it was written. Contributions are under the [MIT licence](../LICENSE).
