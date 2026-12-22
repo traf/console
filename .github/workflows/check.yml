@@ -1,12 +1,11 @@
 name: Check
 
+# Pull requests only: pushes to main are checked on the Mac they come from, and GitHub's Macs often have long queues.
 # Skipped when only words or images change; docs.yml checks those without waiting for a Mac.
 on:
-  push:
-    branches: [main]
-    paths-ignore: &docs ["**.md", "docs/**", LICENSE, ".github/ISSUE_TEMPLATE/**"]
   pull_request:
-    paths-ignore: *docs
+    paths-ignore: ["**.md", "docs/**", LICENSE, ".github/ISSUE_TEMPLATE/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
