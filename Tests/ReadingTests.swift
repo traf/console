@@ -15,7 +15,17 @@ struct ReadingTests {
 
     @Test func memorySizesUseBinaryUnits() {
         #expect(Bytes.text(1_073_741_824 * 1023 / 1024 + 1_000_000, unit: .memory) == "1.0 GB")
-        #expect(Bytes.fraction(27 * 1_073_741_824, of: 64 * 1_073_741_824, unit: .memory) == "27 of 64 GB")
+        #expect(Bytes.fraction(27 * 1_073_741_824, of: 64 * 1_073_741_824, unit: .memory) == "27/64 GB")
+    }
+
+    @Test func copiesOfAnAppShareARow() {
+        let apps = [("/a/Other.app", 25), ("/a/Tool.app", 10), ("/b/Tool.app", 20)].map {
+            AppMemory.Usage(path: $0.0, bytes: $0.1, pids: [])
+        }
+        let groups = AppMemory.grouped(apps) { $0.hasSuffix("/Tool.app") ? "tool" : $0 }
+        #expect(groups.map(\.id) == ["tool", "/a/Other.app"])
+        #expect(groups.map(\.bytes) == [30, 25])
+        #expect(groups[0].path == "/b/Tool.app")
     }
 
     /// The counters are 32-bit and wrap after months of uptime; the load across a wrap is still right.

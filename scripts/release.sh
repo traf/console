@@ -1,8 +1,8 @@
 #!/bin/bash
 # Ships what's under "Unreleased" in CHANGELOG.md. Installed copies update themselves.
 #
-#   scripts/release.sh              the changelog picks the version: Added or Removed is minor, the rest a patch
-#   scripts/release.sh 2.0.0        pick it yourself
+#   scripts/release.sh              the next version, such as 1.2 after 1.1
+#   scripts/release.sh 2.0          pick it yourself
 #   scripts/release.sh --dry-run    show the version and notes, change nothing
 #
 # One-time setup: a "Developer ID Application" certificate in the login keychain, the GitHub CLI signed in, an
@@ -18,7 +18,7 @@ notes=$(scripts/changelog.py notes)
 version=$(scripts/changelog.py next)
 case "${1:-}" in
   ""|--dry-run) ;;
-  *) [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Usage: scripts/release.sh [<version> | --dry-run]"; version="$1" ;;
+  *) [[ "$1" =~ ^[0-9]+\.[0-9]+$ ]] || fail "Usage: scripts/release.sh [<version> | --dry-run]"; version="$1" ;;
 esac
 echo "→ Console $version"
 echo "$notes"

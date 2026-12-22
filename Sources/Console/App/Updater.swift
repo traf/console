@@ -15,7 +15,7 @@ final class Updater {
     enum State: Equatable { case current, available(String), updating }
 
     private(set) var state = State.current
-    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
     @ObservationIgnored private var checkedAt = Date.distantPast
     @ObservationIgnored private var release: Release?
     /// The helper waiting to swap the app in once Console quits.

@@ -112,9 +112,9 @@ One short sentence saying what changed. One change per pull request.
 
 ## Changelog
 
-When users would notice a change, add one bullet under **Unreleased** in `CHANGELOG.md`. It becomes the release notes and picks the version, so:
+When users would notice a change, add one bullet under **Unreleased** in `CHANGELOG.md`. It becomes the release notes, so:
 
-- Start with **Added** or **Removed** (a new minor version), or **Changed** or **Fixed** (a patch)
+- Start with **Added**, **Changed**, **Fixed** or **Removed**
 - One short line, for users, no full stop: `- Fixed the icon coming back after sleep`
 - Skip refactors, docs and tests. Merge bullets about the same thing
 
@@ -129,4 +129,4 @@ Every card and reading on the panel has a card in the README. Adding, renaming o
 
 ## Releasing
 
-Maintainers only: `scripts/release.sh` ships what's under Unreleased; `--dry-run` shows it first. Setup is at the top of the script. Installed copies update themselves once nothing is running. `Updater` depends on the `Console.zip` name and the `v` tag prefix.
+Maintainers only: `scripts/release.sh` ships what's under Unreleased as the next version, 1.2 after 1.1; `--dry-run` shows it first. Setup is at the top of the script. Installed copies update themselves once nothing is running. `Updater` depends on the `Console.zip` name and the `v` tag prefix.

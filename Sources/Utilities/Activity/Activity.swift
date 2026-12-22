@@ -12,10 +12,11 @@ public final class Activity: Utility {
     private var memoryUsed = System.memoryUsed()
     /// Nil until two readings after the panel opens, so the first number isn't an average since it last closed.
     private var load: Double?
-    private var apps: [AppMemory.Usage] = []
+    private var apps: [AppMemory.Group] = []
     @ObservationIgnored private var ticks = System.Ticks.now()
     @ObservationIgnored private var refresh: Task<Void, Never>?
     @ObservationIgnored private var icons: [String: NSImage] = [:]
+    @ObservationIgnored private var identifiers: [String: String] = [:]
     /// Apps asked to quit, until they leave the list or the wait runs out.
     private var quitting: Set<String> = []
     /// Which listed apps may be quit, worked out with each reading rather than on every redraw.
@@ -30,7 +31,8 @@ public final class Activity: Utility {
     public var meters: [Meter] {
         [
             Meter(
-                icon: .chip, title: "Memory", value: Bytes.fraction(memoryUsed, of: System.memoryTotal, unit: .memory)),
+                icon: .chip, title: "Memory",
+                value: "\(Bytes.fraction(memoryUsed, of: System.memoryTotal, unit: .memory)) used"),
             Meter(icon: .processor, title: "CPU", value: load.map { "\(Int(($0 * 100).rounded()))%" } ?? "…"),
         ]
     }
@@ -41,11 +43,11 @@ public final class Activity: Utility {
                 title: "Memory by app", length: Self.topApps,
                 entries: apps.prefix(Self.topApps).map { app in
                     Ranking.Entry(
-                        id: app.path, glyph: .app(icon(for: app.path)), title: Self.displayName(app.path),
+                        id: app.id, glyph: .app(icon(for: app.path)), title: Self.displayName(app.path),
                         value: Bytes.text(app.bytes, unit: .memory),
-                        action: quittable.contains(app.path)
+                        action: quittable.contains(app.id)
                             ? Action(Self.isSimulator(app) ? "Shut down" : "Quit") { [self] in quit(app) } : nil,
-                        isBusy: quitting.contains(app.path))
+                        isBusy: quitting.contains(app.id))
                 })
         ]
     }
@@ -69,16 +71,16 @@ public final class Activity: Utility {
         refresh = nil
     }
 
-    private func quit(_ app: AppMemory.Usage) {
-        quitting.insert(app.path)
-        Quit.app(app)
+    private func quit(_ app: AppMemory.Group) {
+        quitting.insert(app.id)
+        app.copies.forEach(Quit.app)
         Task { [weak self] in
             try? await Task.sleep(for: Self.quitWait)
-            self?.quitting.remove(app.path)
+            self?.quitting.remove(app.id)
         }
     }
 
-    private static func isSimulator(_ app: AppMemory.Usage) -> Bool { app.path == AppMemory.simulators }
+    private static func isSimulator(_ app: AppMemory.Group) -> Bool { app.path == AppMemory.simulators }
 
     private func sample() async {
         let earlier = ticks
@@ -91,9 +93,19 @@ public final class Activity: Utility {
         ticks = reading.ticks
         // Parts of macOS are left out: there's nothing the user can do about them.
         let inDock = Quit.appsInDock
-        apps = reading.apps.filter { !Quit.isPartOfMacOS($0.path, inDock: inDock) }
-        quittable = Set(apps.prefix(Self.topApps).filter { Quit.canQuit($0, inDock: inDock) }.map(\.path))
-        quitting.formIntersection(reading.apps.map(\.path))
+        apps = AppMemory.grouped(
+            reading.apps.filter { !Quit.isPartOfMacOS($0.path, inDock: inDock) }, id: identifier)
+        quittable = Set(
+            apps.prefix(Self.topApps).filter { $0.copies.allSatisfy { Quit.canQuit($0, inDock: inDock) } }.map(\.id))
+        quitting.formIntersection(apps.map(\.id))
+    }
+
+    /// What makes two copies the same app: the bundle identifier, or the path for anything without one.
+    private func identifier(for path: String) -> String {
+        if let identifier = identifiers[path] { return identifier }
+        let identifier = Bundle(path: path)?.bundleIdentifier ?? path
+        identifiers[path] = identifier
+        return identifier
     }
 
     /// The app's own icon. Simulators take the icon of the app that hosts them (Simulator, or DeviceHub from

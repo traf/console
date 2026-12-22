@@ -13,11 +13,11 @@ public enum Bytes {
         return "\(number) \(symbol)"
     }
 
-    /// "28 of 64 GB": the used amount in the total's unit, so the pair reads as one.
+    /// "28/64 GB": the used amount in the total's unit, so the pair reads as one.
     public static func fraction(_ used: UInt64, of total: UInt64, unit: Unit) -> String {
         let (number, symbol) = parts(total, unit: unit)
         let scale = pow(unit.base, Double(symbols.firstIndex(of: symbol) ?? 0))
-        return "\(format(Double(used) / scale)) of \(number) \(symbol)"
+        return "\(format(Double(used) / scale))/\(number) \(symbol)"
     }
 
     private static let symbols = ["B", "KB", "MB", "GB", "TB", "PB"]

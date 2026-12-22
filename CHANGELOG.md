@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-## 1.0.0
+- Changed memory & junk to say what their numbers mean
+- Fixed the same app showing up twice under Memory by app
+
+## 1.0
 
 - Added Stim, to keep your Mac awake
 - Added Stim+, to keep it awake with the lid closed

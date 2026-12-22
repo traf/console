@@ -39,7 +39,9 @@ public final class Storage: Utility {
                 value: free.map { "\(Bytes.text($0, unit: .file)) free" } ?? Self.measuringText),
             Meter(
                 icon: .broom, title: "Junk",
-                value: projects == nil ? Self.measuringText : Bytes.text(clearable, unit: .file)),
+                value: projects == nil
+                    ? Self.measuringText
+                    : clearable < Self.least ? "Clean" : "\(Bytes.text(clearable, unit: .file)) to clean"),
         ]
     }
 

@@ -13,6 +13,6 @@ body:
     id: version
     attributes:
       label: Console and macOS versions
-      placeholder: Console 1.0.0, macOS 27.3
+      placeholder: Console 1.1, macOS 27.3
     validations:
       required: true

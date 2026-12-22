@@ -12,6 +12,22 @@ enum AppMemory {
         let pids: [pid_t]
     }
 
+    /// Every running copy of one app, such as two versions of a command-line tool, listed as one row.
+    struct Group: Sendable {
+        let id: String
+        /// Largest first.
+        let copies: [Usage]
+        var path: String { copies[0].path }
+        var bytes: UInt64 { copies.reduce(0) { $0 + $1.bytes } }
+    }
+
+    /// Joins copies with the same `id`, largest total first.
+    static func grouped(_ apps: [Usage], id: (String) -> String) -> [Group] {
+        Dictionary(grouping: apps) { id($0.path) }
+            .map { Group(id: $0.key, copies: $0.value.sorted { $0.bytes > $1.bytes }) }
+            .sorted { $0.bytes > $1.bytes }
+    }
+
     /// Apps by memory, largest first. Processes outside an app (system daemons, other users) are left out.
     static func sample() -> [Usage] {
         var pids = [pid_t](repeating: 0, count: Int(proc_listallpids(nil, 0)) + 64)
