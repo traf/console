@@ -2,39 +2,24 @@ import AppKit
 import ConsoleKit
 import SwiftUI
 
-/// App-wide options and Quit, then About: the version, and room for links. Settings is all rows without icons,
-/// like a native preferences list.
+/// App-wide options, the version (which opens its release notes) and Quit, in one list of rows without icons, like a
+/// native preferences list. Who made it sits underneath.
 struct SettingsPage: View {
     let login: Login
     let updater: Updater
-    private static let maker = URL(string: "https://visual.systems/console")!
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.section) {
-            VStack(alignment: .leading, spacing: Theme.Space.compact) {
-                SectionHeading(title: "General", icon: .toggle)
-                VStack(alignment: .leading, spacing: Theme.Space.gap) {
-                    RowCard {
-                        SwitchRow(card: login.card)
-                        RowSeparator(icons: false)
-                        QuitRow()
-                    }
-                    ForEach(login.notices) { NoticeRow(notice: $0) }
-                    if Updater.needsMove { NoticeRow(notice: Notice("Move Console to Applications to get updates")) }
-                }
+        VStack(alignment: .leading, spacing: Theme.Space.gap) {
+            RowCard {
+                SwitchRow(card: login.card)
+                RowSeparator(icons: false)
+                LinkRow(title: "Console v\(updater.version)", url: updater.changes)
+                RowSeparator(icons: false)
+                QuitRow()
             }
-            VStack(alignment: .leading, spacing: Theme.Space.compact) {
-                SectionHeading(title: "About", icon: .circleInfo)
-                RowCard {
-                    Row(title: "Version") {
-                        Text(updater.version).font(Theme.Typeface.value).foregroundStyle(.secondary)
-                    }
-                    RowSeparator(icons: false)
-                    LinkRow(title: "What’s new", url: updater.changes)
-                    RowSeparator(icons: false)
-                    LinkRow(title: "A VisualSystem™ product", emphasis: "VisualSystem™", url: Self.maker)
-                }
-            }
+            ForEach(login.notices) { NoticeRow(notice: $0) }
+            if Updater.needsMove { NoticeRow(notice: Notice("Move Console to Applications to get updates")) }
+            Credit().padding(.top, Theme.Space.gap)
         }
     }
 }
@@ -72,5 +57,32 @@ private struct QuitRow: View {
         .keyboardShortcut("q")
         .onHover { hovering = $0 }
         .animation(Theme.Motion.hover, value: hovering)
+    }
+}
+
+/// Who made Console, as a quiet line of text. Only the name is a link, and it dims a little on hover.
+private struct Credit: View {
+    private static let maker = URL(string: "https://visual.systems")!
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text("A ").foregroundStyle(.secondary)
+            Button {
+                NSWorkspace.shared.open(Self.maker)
+            } label: {
+                Text("VisualSystem™")
+                    .opacity(hovering ? Theme.Palette.linkHover : 1)
+                    .contentShape(Rectangle().inset(by: -Theme.Space.tight))
+            }
+            .buttonStyle(Press())
+            .onHover { hovering = $0 }
+            .animation(Theme.Motion.hover, value: hovering)
+            .accessibilityAddTraits(.isLink)
+            .accessibilityHint(Self.maker.host() ?? "")
+            Text(" product").foregroundStyle(.secondary)
+        }
+        .font(Theme.Typeface.detail)
+        .frame(maxWidth: .infinity)
     }
 }

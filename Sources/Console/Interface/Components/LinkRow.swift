@@ -7,7 +7,6 @@ import SwiftUI
 struct LinkRow: View {
     var glyph: Glyph?
     let title: String
-    var emphasis: String?
     let url: URL
     @State private var hovering = false
 
@@ -15,7 +14,7 @@ struct LinkRow: View {
         Button {
             NSWorkspace.shared.open(url)
         } label: {
-            Row(glyph: glyph, title: title, emphasis: emphasis, hovering: hovering) {
+            Row(glyph: glyph, title: title, hovering: hovering) {
                 Icon.arrowUpRight.frame(width: Theme.Size.glyph, height: Theme.Size.glyph)
                     .foregroundStyle(hovering ? .secondary : .tertiary)
             }

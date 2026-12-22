@@ -38,7 +38,7 @@ Sources/
     Activity/         Memory, CPU, quitting apps
     Storage/          Disk space, and what can be cleared
 Resources/            App icon, fonts, Info.plist
-Tests/ConsoleTests/   What breaks quietly
+Tests/                What breaks quietly
 docs/macos.md         macOS behavior we learned the hard way
 ```
 

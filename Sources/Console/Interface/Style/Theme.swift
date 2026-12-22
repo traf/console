@@ -89,8 +89,8 @@ enum Theme {
         /// The menu bar badge: a deep yellow while Stim keeps the Mac awake, red for Stim+.
         static let badgeOn = NSColor(srgbRed: 1, green: 0.72, blue: 0, alpha: 1)
         static let badgeStrong = NSColor.systemRed
-        /// Text beside an emphasized part of the same line: a step back from it, lighter than secondary text.
-        static let lighter = Color.primary.opacity(0.72)
+        /// How far a text link fades on hover.
+        static let linkHover = 0.8
         /// Solid label color (white in dark, black in light): the "on" signal and filled buttons.
         static let on = Color(nsColor: .labelColor)
         /// Text on a filled `on` button.

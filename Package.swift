@@ -24,7 +24,8 @@ let package = Package(
         .target(name: "Hide", dependencies: ["ConsoleKit"], path: "Sources/Utilities/Hide"),
         .target(name: "Activity", dependencies: ["ConsoleKit"], path: "Sources/Utilities/Activity"),
         .testTarget(
-            name: "ConsoleTests", dependencies: ["Console", "ConsoleKit", "Activity", "Hide", "Storage", "Stim"]),
+            name: "ConsoleTests", dependencies: ["Console", "ConsoleKit", "Activity", "Hide", "Storage", "Stim"],
+            path: "Tests"),
         .target(name: "Storage", dependencies: ["ConsoleKit"], path: "Sources/Utilities/Storage"),
     ]
 )

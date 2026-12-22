@@ -9,8 +9,6 @@ struct Row<Control: View>: View {
     let title: String
     var detail: String?
     var info: String?
-    /// The part of the title to stand out, such as a name; the rest of the title is quieter.
-    var emphasis: String?
     var isOn = false
     var hovering = false
     @ViewBuilder var control: Control
@@ -23,7 +21,7 @@ struct Row<Control: View>: View {
             }
             VStack(alignment: .leading, spacing: Theme.Space.lines) {
                 HStack(spacing: Theme.Space.tight) {
-                    titleText.font(Theme.Typeface.title).textTransition(title)
+                    Text(title).font(Theme.Typeface.title).textTransition(title)
                     if let info { InfoMark(text: info) }
                 }
                 if let detail {
@@ -41,12 +39,5 @@ struct Row<Control: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(hovering ? Theme.Palette.rowHover : .clear)
         .contentShape(Rectangle())
-    }
-
-    private var titleText: Text {
-        guard let emphasis, let range = title.range(of: emphasis) else { return Text(title).foregroundStyle(.primary) }
-        return Text(
-            "\(Text(title[..<range.lowerBound]).foregroundStyle(Theme.Palette.lighter))\(Text(emphasis).foregroundStyle(.primary))\(Text(title[range.upperBound...]).foregroundStyle(Theme.Palette.lighter))"
-        )
     }
 }

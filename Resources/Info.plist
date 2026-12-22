@@ -33,7 +33,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>A VisualSystem™ product · visual.systems/console</string>
+	<string>A VisualSystem™ product · visual.systems</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

@@ -1,9 +1,12 @@
 name: Check
 
+# Skipped when only words or images change; docs.yml checks those without waiting for a Mac.
 on:
   push:
     branches: [main]
+    paths-ignore: &docs ["**.md", "docs/**", LICENSE, ".github/ISSUE_TEMPLATE/**"]
   pull_request:
+    paths-ignore: *docs
 
 permissions:
   contents: read
