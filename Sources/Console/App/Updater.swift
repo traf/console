@@ -4,7 +4,7 @@ import Observation
 import Security
 
 /// Keeps Console current from its GitHub releases. It checks the latest release at launch, every few hours and
-/// when the panel opens (at most hourly). A newer version installs by itself while Console is idle; until then the
+/// when the panel opens (at most every five minutes). A newer version installs by itself while Console is idle; until then the
 /// header shows "Update available", which installs it now. Installing downloads `Console.zip`, checks it's Console
 /// signed by the same team, quits (so Stim releases what it holds), and a small helper swaps the app in place and
 /// reopens it. Builds that can't replace themselves (`.build`, a mounted disk image, a read-only copy) never offer it.
@@ -15,7 +15,7 @@ final class Updater {
     enum State: Equatable { case current, available(String), updating }
 
     private(set) var state = State.current
-    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
     @ObservationIgnored private var checkedAt = Date.distantPast
     @ObservationIgnored private var release: Release?
     /// The helper waiting to swap the app in once Console quits.
@@ -27,7 +27,7 @@ final class Updater {
     var changes: URL { URL(string: "https://github.com/\(Self.repository)/releases/tag/v\(version)")! }
     nonisolated private static let asset = "Console.zip"
     private static let every: Duration = .seconds(6 * 60 * 60)
-    private static let atMostEvery: TimeInterval = 60 * 60
+    private static let atMostEvery: TimeInterval = 5 * 60
 
     /// The panel is closed and nothing is running, so a restart goes unnoticed.
     @ObservationIgnored private let isIdle: @MainActor () -> Bool
@@ -46,7 +46,7 @@ final class Updater {
         }
     }
 
-    /// The panel opened: look again if the last look is over an hour old.
+    /// The panel opened: look again if the last look is over five minutes old.
     func panelDidOpen() {
         isPanelOpen = true
         guard Self.canReplace, Date.now.timeIntervalSince(checkedAt) > Self.atMostEvery else { return }
