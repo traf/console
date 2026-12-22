@@ -1,0 +1,48 @@
+# macOS notes
+
+Behavior we learned the hard way. Read the part you're changing, and add what you find. Measured on macOS 27.3 unless noted.
+
+## Panel
+
+- **Keep `MenuBarExtra`.** From macOS 27 the system only highlights a menu bar icon for its own menu, popover or `MenuBarExtra` window
+- **The corner is 16.** The system draws the shadow and rim from its own shape, so any other radius shows
+- **Never give `Root` a flexible height.** The window would grow but not shrink
+- **Close with `dismiss()`.** `NSWindow.close()` leaves the icon highlighted
+- **Don't use the system scroll edge effect** under the header. It draws a visible band
+- **Switches ignore masks.** Native controls draw in their own layer, so fade them with `.edgeFade()`
+- **Use `CardGrid`, not `LazyVGrid`,** which builds cards late, so they fly in
+- **macOS 26 is the minimum.** Going lower broke the window's corners and size
+
+## Permissions
+
+- **Pick files instead of asking for Full Disk Access.** An Open dialog on the exact file needs one click and no restart, and also covers commands Console runs, such as `defaults`
+- **Full Disk Access is hard to give.** Since 27.3 it takes about eight clicks, a password and a restart, with no link to the list
+- **System Settings can't be read** without Accessibility, which shows the very indicator we hide. So `SystemSettings` holds measured positions, and returns nil when unsure. Measure again after a macOS update
+- **Moving the app breaks its helper and login item.** macOS remembers the old path. `Registration.follow` registers again
+
+## Stim
+
+- **Stim** holds IOKit assertions. **Stim+** adds `pmset disablesleep`, through a root helper
+- **The helper holds a six-second lease,** renewed every two. It turns sleep back on when the lease ends, on disconnect, at shutdown and when it's replaced. A journal covers a crash
+- **Both sides check the other's signature:** same team, exact identifier. Only on or off crosses between them
+- **Off means confirmed.** If the helper can't be reached, the power manager's `SleepDisabled` flag decides
+
+## Protection Override
+
+- **There are two indicators:** a Live Activity, and a menu bar icon macOS falls back to when that's hidden
+- **Write Control Center's list with CFPreferences.** A `defaults` write by path goes unnoticed until MenuBarAgent restarts
+- **Set the icon's visibility twice,** with and without `-currentHost`
+- **Each new icon ignores the setting** until it changes, so Console allows it, then disallows it. macOS makes a new one when an app starts using the permission again, and when MenuBarAgent restarts
+- **The icon has no window to look for.** `IconWatcher` follows the one log line that announces it. This needs an admin account
+
+## Storage
+
+- **List what's safe, never what isn't.** Apps keep models, browsers and whole environments in `~/Library/Caches`. A cache counts only when it's named after an installed app that isn't running
+- **A build folder needs proof:** the tool's own mark, what it's rebuilt from, ignored by git, and nothing in it committed. A name like `build` or `dist` proves nothing
+- **When unsure, skip:** links, anything changed in the last ten minutes, projects without git, output in use
+- **Check again right before deleting**
+
+## Other
+
+- **Apple ships an app called Console.** Match ours by bundle ID or path, never by name
+- **To check a layout without clicking,** render it with `ImageRenderer` in a scratch script. It can't draw native switches

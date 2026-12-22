@@ -1,0 +1,32 @@
+/// One switch in the panel: an icon, a name, what it does and whether it's on. Clicking the card toggles it.
+public struct Card: Identifiable {
+    public let glyph: Glyph
+    public let title: String
+    public let detail: String
+    public let isOn: Bool
+    /// Shows the switch as working and ignores clicks, while a change is still being confirmed.
+    public let isBusy: Bool
+    public let toggle: @MainActor () -> Void
+    /// More ways to switch it on, offered when the card is right-clicked, such as for an hour.
+    public var options: [Action] = []
+    public var id: String { title }
+
+    public init(
+        icon: Icon, title: String, detail: String, isOn: Bool, isBusy: Bool = false,
+        toggle: @escaping @MainActor () -> Void
+    ) {
+        self.init(glyph: .icon(icon), title: title, detail: detail, isOn: isOn, isBusy: isBusy, toggle: toggle)
+    }
+
+    public init(
+        glyph: Glyph, title: String, detail: String, isOn: Bool, isBusy: Bool = false,
+        toggle: @escaping @MainActor () -> Void
+    ) {
+        self.glyph = glyph
+        self.title = title
+        self.detail = detail
+        self.isOn = isOn
+        self.isBusy = isBusy
+        self.toggle = toggle
+    }
+}
