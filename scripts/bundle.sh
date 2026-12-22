@@ -24,6 +24,9 @@ report=$(xcrun actool Resources/Console.icon --compile "$bundle/Contents/Resourc
 cp "$bin/ConsoleStimHelper" "$helper"
 cp Sources/Utilities/Stim/Helper/systems.visual.console.stim.plist "$bundle/Contents/Library/LaunchDaemons/"
 
+# Debug info names the folders of whoever built it, so it never ships.
+strip -S "$bundle/Contents/MacOS/Console" "$helper"
+
 # Stim+ needs the app and helper signed by one Apple team; ad-hoc builds only run Stim. Developer ID signatures
 # carry a secure timestamp, which notarization requires.
 timestamp=()
