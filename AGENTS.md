@@ -8,10 +8,11 @@ macOS 26+, Apple silicon, Swift 6.2, SwiftUI, no dependencies.
 
 ```bash
 scripts/build.sh                       # build, sign, install in /Applications, open
-scripts/check.sh                       # what CI runs: changelog, format, build, tests
+scripts/check.sh                       # what CI runs: changelog, README, format, build, tests
 swift test --filter StimTests          # one suite
 swift format -i -r Sources Tests       # format
 scripts/icons.py                       # after adding a case to Icon.swift
+scripts/readme.py                      # match the README's feature cards to the app
 ```
 
 Finish every change with `scripts/check.sh` passing.
@@ -55,7 +56,7 @@ Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities n
 
 ## Adding things
 
-**A card, reading or list:** add it where the utility builds `cards`, `meters` or `rankings`.
+**A card, reading or list:** add it where the utility builds `cards`, `meters` or `rankings`. Then follow **Keeping the README in sync**.
 
 **A hidden setting** (`defaults write` and `killall`): add a static `Tweak` in `Hide/Tweak.swift`, and list it in `Hide.elements`. Saving and restoring the original is built in.
 
@@ -63,7 +64,7 @@ Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities n
 1. Make `Sources/Utilities/<Name>/` with a public `@MainActor @Observable` class conforming to `Utility`
 2. Add its target in `Package.swift`, and to the `Console` target's dependencies
 3. Add an instance to `Console.utilities`, in panel order
-4. Add it to the README only if it's a headline feature. The README is a landing page, not a list of every row
+4. Follow **Keeping the README in sync**
 
 **An icon:** add a case to `Icon` named after the [VS Icon](https://visual.systems/modules/icon), then run `scripts/icons.py`.
 
@@ -116,6 +117,15 @@ When users would notice a change, add one bullet under **Unreleased** in `CHANGE
 - Start with **Added** or **Removed** (a new minor version), or **Changed** or **Fixed** (a patch)
 - One short line, for users, no full stop: `- Fixed the icon coming back after sleep`
 - Skip refactors, docs and tests. Merge bullets about the same thing
+
+## Keeping the README in sync
+
+Every card and reading on the panel has a card in the README. Adding, renaming or removing one isn't done until the README and changelog say so too.
+
+- `scripts/readme.py` adds, removes and orders the cards and their icons. `scripts/check.sh` runs it and fails if anything was out of step
+- Write the one line it can't: what the feature does for the user, under 50 characters, no full stop
+- When a feature starts doing more or less, update its line. The script can't notice that
+- Each **Added** or **Removed** bullet in the changelog should match a README card or its line
 
 ## Releasing
 

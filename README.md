@@ -21,14 +21,26 @@
 
 </div>
 
-### What it does
+<table>
+<tr>
+<td width="50%" valign="top"><br><img src="docs/icons/stim.svg" width="24" height="24" alt=""><br><br><b>Stim</b><br>Keep your display awake<br><br></td>
+<td width="50%" valign="top"><br><img src="docs/icons/stim-plus.svg" width="24" height="24" alt=""><br><br><b>Stim+</b><br>Stay awake with the lid closed<br><br></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><br><img src="docs/icons/desktop.svg" width="24" height="24" alt=""><br><br><b>Desktop</b><br>Hide desktop icons and widgets<br><br></td>
+<td width="50%" valign="top"><br><img src="docs/icons/protection-override.svg" width="24" height="24" alt=""><br><br><b>Protection Override</b><br>Hide its Live Activity and icon from your menu bar<br><br></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><br><img src="docs/icons/memory.svg" width="24" height="24" alt=""><br><br><b>Memory</b><br>See and quit the biggest apps<br><br></td>
+<td width="50%" valign="top"><br><img src="docs/icons/cpu.svg" width="24" height="24" alt=""><br><br><b>CPU</b><br>See how hard your Mac is working<br><br></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><br><img src="docs/icons/disk.svg" width="24" height="24" alt=""><br><br><b>Disk</b><br>See how much space is left<br><br></td>
+<td width="50%" valign="top"><br><img src="docs/icons/junk.svg" width="24" height="24" alt=""><br><br><b>Junk</b><br>Clear caches, build files and simulators<br><br></td>
+</tr>
+</table>
 
-- **Keeps your Mac awake**, even with the lid closed
-- **Hides desktop icons and widgets**, and the Protection Override indicator
-- **Shows memory and CPU**, and quits the apps using the most
-- **Frees up space** by clearing caches, build files and simulators
-
-Everything you switch on can be switched back. Nothing leaves your Mac, and updates install themselves.
+Free and open source. Nothing leaves your Mac.
 
 ### Build it yourself
 
