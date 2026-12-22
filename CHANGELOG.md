@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1
+
 - Changed memory & junk to say what their numbers mean
 - Fixed the same app showing up twice under Memory by app
 
