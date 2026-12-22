@@ -37,28 +37,3 @@ struct CardTile: View {
         .accessibilityAddTraits(.isToggle)
     }
 }
-
-/// A tilted band of light crossing the card; `position` runs from `start`, off the leading edge, to `end`, off the
-/// trailing edge, in card widths.
-private struct Sheen: View {
-    let position: CGFloat
-    /// Far enough off each side that the tilted band is fully outside the card at rest.
-    static let start: CGFloat = -1.2
-    static let end: CGFloat = 1.4
-
-    var body: some View {
-        GeometryReader { proxy in
-            // A soft band, taller than the card so its tilted ends never show, swept left to right.
-            LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0), .init(color: Theme.Palette.sheen, location: 0.5),
-                    .init(color: .clear, location: 1),
-                ], startPoint: .leading, endPoint: .trailing
-            )
-            .frame(width: proxy.size.width * Theme.Motion.sheenWidth, height: proxy.size.height * 3)
-            .rotationEffect(.degrees(Theme.Motion.sheenAngle))
-            .offset(x: position * proxy.size.width, y: -proxy.size.height)
-        }
-        .allowsHitTesting(false)
-    }
-}

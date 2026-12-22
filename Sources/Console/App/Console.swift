@@ -28,9 +28,13 @@ final class Console: NSObject, NSApplicationDelegate {
     /// first use, after the check below, so a copy that steps aside never starts anything.
     lazy var utilities: [any Utility] = [Stim(), Hide(), Activity(), Storage()]
     lazy var login = Login()
-    lazy var updater = Updater { [unowned self] in
-        guide.permission == nil && NSApp.modalWindow == nil && utilities.allSatisfy(\.isIdle)
-    }
+    lazy var updater = Updater(
+        host: .init(
+            isIdle: { [unowned self] in
+                guide.permission == nil && NSApp.modalWindow == nil && utilities.allSatisfy(\.isIdle)
+            },
+            resumption: { [unowned self] in resumption },
+            quit: { [unowned self] in await quit() }))
     lazy var guide = Guide()
 
     /// One menu bar icon only: of two copies (a login launch racing a manual one, a rebuild), the later one steps
@@ -46,24 +50,55 @@ final class Console: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Permission.presenter = guide
+        resume()
     }
+
+    /// Everything is let go of already, so quitting has nothing to wait for.
+    private var isReleased = false
 
     /// Quit waits for every utility to release what it holds, and is cancelled if one can't.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        Task {
-            do {
-                for utility in utilities { try await utility.shutdown() }
-                sender.reply(toApplicationShouldTerminate: true)
-            } catch {
-                sender.reply(toApplicationShouldTerminate: false)
-                updater.cancel()
-                NSApp.activate()
-                let alert = NSAlert()
-                alert.messageText = "Console can’t quit yet"
-                alert.informativeText = error.localizedDescription
-                alert.runModal()
-            }
-        }
+        if isReleased { return .terminateNow }
+        Task { sender.reply(toApplicationShouldTerminate: await release()) }
         return .terminateLater
+    }
+
+    /// Quits from a task, for an update. `terminate` there would block the main queue while it waits, and the release
+    /// it waits for needs that queue, so everything is released first.
+    private func quit() async -> Bool {
+        guard await release() else { return false }
+        NSApp.terminate(nil)
+        return true
+    }
+
+    private func release() async -> Bool {
+        do {
+            for utility in utilities { try await utility.shutdown() }
+            isReleased = true
+        } catch {
+            // Once whoever asked to quit has heard it isn't happening.
+            RunLoop.main.perform { MainActor.assumeIsolated { Self.explain(error) } }
+        }
+        return isReleased
+    }
+
+    private static func explain(_ error: any Error) {
+        NSApp.activate()
+        let alert = NSAlert()
+        alert.messageText = "Console can’t quit yet"
+        alert.informativeText = error.localizedDescription
+        alert.runModal()
+    }
+
+    /// Console reopens after an update with what was running in its launch arguments, as `-resume.Power stim`.
+    private var resumption: [String] {
+        utilities.flatMap { utility in utility.resumption.map { ["-resume.\(utility.name)", $0] } ?? [] }
+    }
+
+    private func resume() {
+        let arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+        for utility in utilities {
+            if let value = arguments["resume.\(utility.name)"] as? String { utility.resume(value) }
+        }
     }
 }

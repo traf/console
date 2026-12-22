@@ -1,4 +1,5 @@
 import ConsoleKit
+import Foundation
 
 extension Stim: Utility {
     public var name: String { "Power" }
@@ -50,6 +51,31 @@ extension Stim: Utility {
         }
         if let error { notices.append(Notice(error)) }
         return notices
+    }
+
+    /// `stim` or `plus`, and when a timed session ends: `stim@1767225600`.
+    public var resumption: String? {
+        let name: String
+        switch mode {
+        case .off: return nil
+        case .stim: name = "stim"
+        case .plus: name = "plus"
+        }
+        return endsAt.map { "\(name)@\(Int($0.timeIntervalSince1970))" } ?? name
+    }
+
+    /// Stim carries on. Stim+ changes a system setting through its helper, which the update has just replaced, so the
+    /// Mac stays awake with the lid open and the user switches Stim+ back on.
+    public func resume(_ value: String) {
+        let parts = value.split(separator: "@")
+        guard let name = parts.first, ["stim", "plus"].contains(name) else { return }
+        let end = parts.count > 1 ? TimeInterval(parts[1]) : nil
+        let left = end.map { Date(timeIntervalSince1970: $0).timeIntervalSinceNow }
+        if let left, left <= 0 { return }
+        Task {
+            if let left { await select(.stim, for: .seconds(left)) } else { await select(.stim) }
+            if name == "plus", mode == .stim { error = "Stim+ turned off to update. Switch it back on" }
+        }
     }
 
     public func panelDidOpen() { watchElsewhere() }

@@ -96,6 +96,46 @@ struct StimTests {
         await #expect(throws: (any Error).self) { try await stim.shutdown() }
     }
 
+    /// An update restarts Console; Stim is on again after it, with the same time left.
+    @Test func stimResumesAfterAnUpdate() async throws {
+        let before = stim()
+        #expect(before.resumption == nil)
+        await before.select(.stim, for: .seconds(600))
+        let value = try #require(before.resumption)
+        try await before.shutdown()
+        #expect(power.held.isEmpty)
+
+        let after = stim()
+        after.resume(value)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(cards(after) == [true, false])
+        let left = try #require(after.endsAt).timeIntervalSinceNow
+        #expect(left > 590 && left <= 600)
+    }
+
+    /// Stim+ is a system setting, so an update never turns it on: Stim stays on, and says so.
+    @Test func stimPlusResumesAsStim() async throws {
+        let before = stim()
+        await before.select(.plus)
+        let value = try #require(before.resumption)
+        try await before.shutdown()
+
+        let after = stim()
+        after.resume(value)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(cards(after) == [true, false])
+        #expect(!helper.isRunning)
+        #expect(after.notices.contains { $0.text == "Stim+ turned off to update. Switch it back on" })
+    }
+
+    @Test func sessionsThatEndedDontResume() async throws {
+        let stim = stim()
+        stim.resume("stim@1000")
+        stim.resume("nonsense")
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(cards(stim) == [false, false])
+    }
+
     @Test func menuBarShowsWhatsOn() async {
         let stim = stim()
         #expect(stim.status == nil)

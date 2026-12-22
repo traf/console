@@ -1,6 +1,6 @@
 # Console
 
-A native utility app for Mac. It lives in the menu bar: one icon, one panel of cards. Each feature is a module that describes its cards as data; the app draws them.
+A native menu bar utility for Mac: one icon, one panel of cards. Each feature is a module that describes its cards as data; the app draws them.
 
 macOS 26+, Apple silicon, Swift 6.2, SwiftUI, no dependencies.
 
@@ -130,3 +130,5 @@ Every card and reading on the panel has a card in the README. Adding, renaming o
 ## Releasing
 
 Maintainers only: `scripts/release.sh` ships what's under Unreleased; `--dry-run` shows it first. Setup is at the top of the script. Installed copies update themselves once nothing is running. `Updater` depends on the `Console.zip` name and the `v` tag prefix.
+
+Changed `Updater`, or how Console quits? Before releasing, install a build signed with the release certificate and a version below the live one, and watch it update itself. A broken updater can't fix itself: everyone on it has to download Console again.

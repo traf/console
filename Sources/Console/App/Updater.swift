@@ -1,42 +1,51 @@
-import AppKit
+import ConsoleKit
 import Foundation
 import Observation
 import Security
 
 /// Keeps Console current from its GitHub releases. It checks the latest release at launch, every few hours and
-/// when the panel opens (at most every five minutes). A newer version installs by itself while Console is idle; until then the
-/// header shows "Update available", which installs it now. Installing downloads `Console.zip`, checks it's Console
-/// signed by the same team, quits (so Stim releases what it holds), and a small helper swaps the app in place and
-/// reopens it. Builds that can't replace themselves (`.build`, a mounted disk image, a read-only copy) never offer it.
+/// when the panel opens (at most every five minutes). A newer version downloads and is checked quietly: it has to be
+/// Console, signed by the same team. Then it installs by itself while Console is idle; until then the header shows
+/// "Update available", which installs it now. With the download done, that only takes a moment: utilities let go of
+/// what they hold, Console quits, and a small helper swaps the app in place and reopens it where it left off. Builds
+/// that can't replace themselves (`.build`, a mounted disk image, a read-only copy) never offer it.
 /// Releases are tagged `v<version>`.
 @MainActor
 @Observable
 final class Updater {
-    enum State: Equatable { case current, available(String), updating }
+    enum State: Equatable { case current, available, updating }
 
     private(set) var state = State.current
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
     @ObservationIgnored private var checkedAt = Date.distantPast
-    @ObservationIgnored private var release: Release?
-    /// The helper waiting to swap the app in once Console quits.
-    @ObservationIgnored private var installer: Process?
+    @ObservationIgnored private var isChecking = false
+    /// The new version, downloaded and ready to swap in.
+    @ObservationIgnored private var download: Download?
 
     static let repository = "traf/console"
     private static let latest = URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
     /// What changed in this version.
     var changes: URL { URL(string: "https://github.com/\(Self.repository)/releases/tag/v\(version)")! }
     nonisolated private static let asset = "Console.zip"
+    nonisolated private static let folder = "console-update-"
     private static let every: Duration = .seconds(6 * 60 * 60)
     private static let atMostEvery: TimeInterval = 5 * 60
 
-    /// The panel is closed and nothing is running, so a restart goes unnoticed.
-    @ObservationIgnored private let isIdle: @MainActor () -> Bool
-    @ObservationIgnored private var isPanelOpen = false
-    /// One try per check, so an update that can't install isn't downloaded over and over.
-    @ObservationIgnored private var hasTried = false
+    /// What Console does around an update.
+    struct Host {
+        /// Nothing is running, so a restart goes unnoticed while the panel is closed.
+        let isIdle: @MainActor () -> Bool
+        /// Launch arguments that bring back what's running now.
+        let resumption: @MainActor () -> [String]
+        /// Lets go of everything and quits. False when something couldn't, so Console stays.
+        let quit: @MainActor () async -> Bool
+    }
 
-    init(isIdle: @escaping @MainActor () -> Bool) {
-        self.isIdle = isIdle
+    @ObservationIgnored private let host: Host
+    @ObservationIgnored private var isPanelOpen = false
+
+    init(host: Host) {
+        self.host = host
         guard Self.canReplace else { return }
         Task { [weak self] in
             while let self {
@@ -59,49 +68,49 @@ final class Updater {
     }
 
     private func updateIfIdle() {
-        guard !hasTried, !isPanelOpen, isIdle(), case .available = state else { return }
-        hasTried = true
-        update(onlyIfIdle: true)
+        guard !isPanelOpen, host.isIdle() else { return }
+        update()
     }
 
-    /// Installs the available update and relaunches. On any failure the badge returns so the user can retry.
-    /// `onlyIfIdle` steps back if the user started something while it downloaded.
-    func update(onlyIfIdle: Bool = false) {
-        guard case .available = state, let release else { return }
+    /// Swaps in the downloaded version and relaunches. If Console can't quit, the badge returns so the user can retry;
+    /// if the download is no longer good, it's dropped and the next check gets a new one.
+    func update() {
+        guard state == .available, let download else { return }
         state = .updating
         Task {
             do {
-                installer = try await Task.detached(priority: .userInitiated) { try await Self.install(release) }
-                    .value
-                guard !onlyIfIdle || (!isPanelOpen && isIdle()) else {
-                    hasTried = false
-                    return cancel()
-                }
-                NSApp.terminate(nil)
+                let helper = try await Task.detached(priority: .userInitiated) { [arguments = host.resumption()] in
+                    try Self.swap(download, arguments: arguments)
+                }.value
+                guard await !host.quit() else { return }
+                // The helper mustn't swap the app at some later quit.
+                helper.terminate()
+                state = .available
             } catch {
-                state = .available(release.version)
+                Log.update.error("Couldn't install \(download.version): \(error)")
+                self.download = nil
+                state = .current
             }
         }
     }
 
     private func check() async {
+        guard !isChecking, state != .updating else { return }
+        isChecking = true
+        defer { isChecking = false }
         checkedAt = .now
-        guard state != .updating, let found = await Self.fetchLatest(),
-            found.version.compare(version, options: .numeric) == .orderedDescending
-        else { return }
-        release = found
-        state = .available(found.version)
-        hasTried = false
-        updateIfIdle()
-    }
-
-    /// Console isn't quitting after all (Stim+ couldn't turn sleep back on, or the user is busy), so the update waits,
-    /// and the helper mustn't swap the app at some later quit.
-    func cancel() {
-        guard state == .updating, let release else { return }
-        installer?.terminate()
-        installer = nil
-        state = .available(release.version)
+        guard let release = await Self.fetchLatest(),
+            release.version.compare(download?.version ?? version, options: .numeric) == .orderedDescending
+        else { return updateIfIdle() }
+        do {
+            let new = try await Self.download(release)
+            guard state != .updating else { return }
+            download = new
+            state = .available
+            updateIfIdle()
+        } catch {
+            Log.update.error("Couldn't download \(release.version): \(error)")
+        }
     }
 
     // MARK: - Release
@@ -154,48 +163,72 @@ final class Updater {
 
     private struct Failure: Error {}
 
-    /// Downloads and checks the new app, then starts the helper that swaps it in once Console has quit.
-    nonisolated private static func install(_ release: Release) async throws -> Process {
+    /// A new version, unpacked in its own temporary folder.
+    private struct Download: Sendable {
+        let version: String
+        let folder: URL
+        var app: URL { folder.appending(path: "Console.app") }
+    }
+
+    nonisolated private static func download(_ release: Release) async throws -> Download {
         let files = FileManager.default
-        let work = files.temporaryDirectory.appending(
-            path: "console-update-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try files.createDirectory(at: work, withIntermediateDirectories: true)
-        var handedOff = false
-        defer { if !handedOff { try? files.removeItem(at: work) } }
+        // One left by an earlier check, or by quitting before it was installed.
+        let temporary = files.temporaryDirectory
+        for name in (try? files.contentsOfDirectory(atPath: temporary.path)) ?? [] where name.hasPrefix(folder) {
+            try? files.removeItem(at: temporary.appending(path: name))
+        }
+        let new = Download(
+            version: release.version,
+            folder: temporary.appending(path: folder + UUID().uuidString, directoryHint: .isDirectory))
+        try files.createDirectory(at: new.folder, withIntermediateDirectories: true)
+        do {
+            let (file, response) = try await URLSession.shared.download(from: release.zip)
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+                throw Failure()
+            }
+            let zip = new.folder.appending(path: asset)
+            try files.moveItem(at: file, to: zip)
+            try run("/usr/bin/ditto", "-x", "-k", zip.path, new.folder.path)
+            try files.removeItem(at: zip)
+            try check(new)
+            return new
+        } catch {
+            try? files.removeItem(at: new.folder)
+            throw error
+        }
+    }
 
-        let (download, response) = try await URLSession.shared.download(from: release.zip)
-        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { throw Failure() }
-        let zip = work.appending(path: asset)
-        try files.moveItem(at: download, to: zip)
-        try run("/usr/bin/ditto", "-x", "-k", zip.path, work.path)
-
-        // The new copy must be Console, at least this version, and signed by the team that signed this one.
-        let app = work.appending(path: "Console.app")
-        let info = NSDictionary(contentsOf: app.appending(path: "Contents/Info.plist"))
-        guard info?["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier,
+    /// The new copy must be Console itself, at least this version, signed by the team that signed this one for
+    /// distribution, and notarized by Apple: a development build from the same team doesn't pass.
+    nonisolated private static func check(_ download: Download) throws {
+        let info = NSDictionary(contentsOf: download.app.appending(path: "Contents/Info.plist"))
+        guard let identifier = Bundle.main.bundleIdentifier, info?["CFBundleIdentifier"] as? String == identifier,
             let version = info?["CFBundleShortVersionString"] as? String,
-            version.compare(release.version, options: .numeric) != .orderedAscending,
+            version.compare(download.version, options: .numeric) != .orderedAscending,
             let team = team(of: Bundle.main.bundleURL)
         else { throw Failure() }
-        // Console itself, signed by this team for distribution, and notarized by Apple: a development build from
-        // the same team doesn't pass. Checked before quarantine is removed, so nothing unchecked ever loses it.
         try verify(
-            app,
+            download.app,
             requirement: """
-                identifier "\(Bundle.main.bundleIdentifier ?? "")" and anchor apple generic \
+                identifier "\(identifier)" and anchor apple generic \
                 and certificate leaf[subject.OU] = "\(team)" and notarized
                 """)
-        try run("/usr/bin/xattr", "-cr", app.path)
+    }
 
-        // The running app can't overwrite itself, so a helper waits for Console to quit, swaps it, and reopens it.
-        let script = work.appending(path: "apply.sh")
+    /// Starts the helper that swaps the new app in once Console has quit. It may have waited for hours, so it's
+    /// checked again first, before quarantine is removed: nothing unchecked ever loses it.
+    nonisolated private static func swap(_ download: Download, arguments: [String]) throws -> Process {
+        try check(download)
+        try run("/usr/bin/xattr", "-cr", download.app.path)
+        let script = download.folder.appending(path: "apply.sh")
         try """
         #!/bin/bash
         set -euo pipefail
         APP="$1"; NEW="$2"; PID="$3"; WORK="$4"
+        shift 4
         while kill -0 "$PID" 2>/dev/null; do sleep 0.05; done
         # Whatever happens below, Console opens again: the new one, or the old one if the swap failed.
-        trap 'open -g "$APP"' EXIT
+        trap 'open -g "$APP" --args "$@"' EXIT
         # Copy beside the old app first, so a failed copy leaves the old one in place. Then swap by renaming, which is
         # one step each, and put the old one back if the new one can't move in.
         rm -rf "$APP.new"
@@ -203,18 +236,17 @@ final class Updater {
         mv "$APP" "$WORK/Console.old.app"
         if mv "$APP.new" "$APP"; then rm -rf "$WORK"; else mv "$WORK/Console.old.app" "$APP"; fi
         """.write(to: script, atomically: true, encoding: .utf8)
-        try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: "/bin/bash")
-        helper.arguments = [
-            script.path, Bundle.main.bundleURL.path, app.path,
-            String(ProcessInfo.processInfo.processIdentifier), work.path,
-        ]
+        helper.arguments =
+            [
+                script.path, Bundle.main.bundleURL.path, download.app.path,
+                String(ProcessInfo.processInfo.processIdentifier), download.folder.path,
+            ] + arguments
         helper.standardInput = FileHandle.nullDevice
         helper.standardOutput = FileHandle.nullDevice
         helper.standardError = FileHandle.nullDevice
         try helper.run()
-        handedOff = true
         return helper
     }
 

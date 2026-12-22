@@ -172,6 +172,8 @@ enum Theme {
         static let hover = Animation.easeOut(duration: 0.08)
         static let page = Animation.smooth(duration: 0.32)
         static let sweep = Animation.easeOut(duration: 0.56)
+        /// The same sweep repeating while something is under way.
+        static let shimmer = Animation.easeInOut(duration: 1.2).repeatForever(autoreverses: false)
         /// A live reading moving to its next value.
         static let reading = Animation.smooth(duration: 0.4)
         /// Text rolling to its new content.

@@ -19,6 +19,9 @@ public protocol Utility: AnyObject {
     var status: Status? { get }
     /// Nothing is running that a restart would cut short, so Console may update itself.
     var isIdle: Bool { get }
+    /// What's running now, for `resume` to bring back when Console reopens after an update; nil when nothing is.
+    var resumption: String? { get }
+    func resume(_ value: String)
     /// Releases whatever the utility holds before quit. Throwing cancels the quit and shows the error.
     func shutdown() async throws
     /// The panel opened or closed. Live readings refresh only while it's open.
@@ -33,6 +36,8 @@ public extension Utility {
     var notices: [Notice] { [] }
     var status: Status? { nil }
     var isIdle: Bool { status == nil }
+    var resumption: String? { nil }
+    func resume(_ value: String) {}
     func shutdown() async throws {}
     func panelDidOpen() {}
     func panelDidClose() {}

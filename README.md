@@ -5,7 +5,7 @@
   <img src="docs/logo-light.svg" width="72" height="72" alt="">
 </picture></p>
 
-<h3>Console — A native utility app for Mac</h3>
+<h3>Console — A native menu bar utility for Mac</h3>
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/requires-dark.svg">

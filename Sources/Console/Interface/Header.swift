@@ -45,8 +45,8 @@ struct Header: View {
     }
 }
 
-/// "Update available", in the same glass as the settings button. Clicking it swaps the label for a spinner in
-/// the same space while the update installs; Console then restarts on the new version.
+/// "Update available", in the same glass as the settings button. Clicking it rolls the label to "Updating" in
+/// the same space, with a sheen passing over it like the one on a card turning on, until Console restarts.
 private struct UpdateBadge: View {
     let updater: Updater
 
@@ -56,11 +56,12 @@ private struct UpdateBadge: View {
         Button {
             updater.update()
         } label: {
-            ZStack {
-                Text("Update available").opacity(updating ? 0 : 1)
-                ProgressView().controlSize(.mini).opacity(updating ? 1 : 0)
+            // The longer label holds the width.
+            Text("Update available").hidden().overlay {
+                Text(updating ? "Updating" : "Update available").fixedSize().textTransition(updating)
             }
             .font(Theme.Typeface.label)
+            .foregroundStyle(.primary)
             .padding(.horizontal, Theme.Space.inset)
             .frame(height: Theme.Size.control)
             .contentShape(Capsule())
@@ -68,7 +69,7 @@ private struct UpdateBadge: View {
         .buttonStyle(Press())
         .disabled(updating)
         .glassEffect(.regular.interactive(), in: Capsule())
-        .animation(Theme.Motion.hover, value: updating)
+        .overlay { if updating { Shimmer().clipShape(Capsule()) } }
         .accessibilityLabel(updating ? "Updating" : "Update available")
         .accessibilityHint(updating ? "" : "Installs the update and restarts Console")
     }
