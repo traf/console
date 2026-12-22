@@ -45,6 +45,12 @@ scripts/changelog.py ship "$version"
 # --- Build, notarize, package --------------------------------------------------------------------------------
 rm -rf dist && mkdir dist
 scripts/bundle.sh "$DEV_ID_APP" dist
+# Nothing about whoever built it goes out: no home folder, no email.
+private=(-e "/Users/")
+email=$(git config --global user.email || true)
+[ -z "$email" ] || private+=(-e "$email")
+leaks=$(LC_ALL=C grep -rlaF "${private[@]}" dist/Console.app || true)
+[ -z "$leaks" ] || fail "Personal details in the built app: $leaks"
 echo "→ Notarizing (a few minutes)…"
 /usr/bin/ditto -c -k --keepParent dist/Console.app dist/Console.zip
 xcrun notarytool submit dist/Console.zip --key "$key" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait
