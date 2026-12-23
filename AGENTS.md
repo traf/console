@@ -122,11 +122,12 @@ When users would notice a change, add one bullet under **Unreleased** in `CHANGE
 
 ## Keeping the README in sync
 
-The README is a landing page made of pictures, drawn by the app's own views. Adding, renaming or removing a card isn't done until the README and changelog say so too.
+The README is a landing page made of SVG pictures, drawn from the app's own sizes, colors, fonts and icons. Adding, renaming or removing a card isn't done until the README and changelog say so too.
 
 - Name every card and reading in the feature picture's alt text. `scripts/check.sh` fails if one is missing
-- Changed how a card looks or reads? Update the made-up cards in `assets/readme/render.swift`, run `assets/readme/make.sh`, and look at what changed in `docs/readme/`
-- The words and layout are in `assets/readme/page.html`. Phones get their own layout, so check both, in light and dark
+- Changed how a card looks or reads? Run `assets/readme/make.sh` and look at what changed in `docs/readme/`. Tokens and icons follow the app; cards' words, and the layout of a view you changed, are copied in `assets/readme/render.swift`
+- The page's words and layout are in there too. Phones get their own layout, so check both, in light and dark
+- GitHub allows no fonts, scripts or outside files in an SVG. Text is drawn as outlines and motion is CSS, only on two tiles, and still for people who prefer less
 - Keep it short. The tiles show what Console is for, not every feature
 
 ## Releasing
