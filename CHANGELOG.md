@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.3.0
+
 - Added Tools section with Mirror & Flashlight
 - Added reordering of sections
 - Added theme & toggle color settings
