@@ -477,7 +477,7 @@ let junk: [(icon: Icon, title: String, value: String)] = [
         }
         let notes = [
             ("Open source", "Read it, or build it"), ("Private", "Nothing leaves your Mac"),
-            ("Up to date", "Updates itself when idle"),
+            ("Native", "Built with Swift"),
         ]
         for (index, note) in notes.enumerated() {
             let place = CGFloat(index)
