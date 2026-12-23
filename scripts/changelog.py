@@ -3,7 +3,7 @@
 Changed, Fixed or Removed.
 
   scripts/changelog.py            check the format
-  scripts/changelog.py next       the version Unreleased becomes: Added or Removed is minor, anything else a patch
+  scripts/changelog.py next       the version Unreleased becomes: always the middle number, 1.1.0 then 1.2.0
   scripts/changelog.py notes      what's in Unreleased, as release notes
   scripts/changelog.py ship 1.1.0 turn Unreleased into 1.1.0
 """
@@ -40,13 +40,11 @@ if command == "notes":
     print(notes)
 elif command == "next":
     current = plistlib.loads((root / "Resources/Info.plist").read_bytes())["CFBundleShortVersionString"]
-    major, minor, patch = map(int, current.split("."))
+    major, minor, _ = map(int, current.split("."))
     if current not in (version for version, _ in sections):
         print(current)  # Not out yet: the first release.
-    elif re.search(r"^- (Added|Removed) ", notes, re.M):
-        print(f"{major}.{minor + 1}.0")
     else:
-        print(f"{major}.{minor}.{patch + 1}")
+        print(f"{major}.{minor + 1}.0")
 elif command == "ship":
     file.write_text(text.replace("## Unreleased\n", f"## Unreleased\n\n## {sys.argv[2]}\n", 1))
 else:

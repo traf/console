@@ -113,9 +113,9 @@ One short sentence saying what changed. One change per pull request.
 
 ## Changelog
 
-When users would notice a change, add one bullet under **Unreleased** in `CHANGELOG.md`. It becomes the release notes and picks the version, so:
+When users would notice a change, add one bullet under **Unreleased** in `CHANGELOG.md`. It becomes the release notes. Every release bumps the middle number (1.1.0, then 1.2.0), never the last. So:
 
-- Start with **Added** or **Removed** (a new minor version), or **Changed** or **Fixed** (a patch)
+- Start with **Added**, **Changed**, **Fixed** or **Removed**
 - One short line, for users, no full stop: `- Fixed the icon coming back after sleep`
 - Skip refactors, docs and tests. Merge bullets about the same thing
 

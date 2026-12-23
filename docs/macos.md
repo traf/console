@@ -41,6 +41,7 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **A build folder needs proof:** the tool's own mark, what it's rebuilt from, ignored by git, and nothing in it committed. A name like `build` or `dist` proves nothing
 - **When unsure, skip:** links, anything changed in the last ten minutes, projects without git, output in use
 - **Check again right before deleting**
+- **Never trust a project's git settings.** They can name commands for git to run, and a clone can carry them as plain files. Ask only through `Project.ask`
 
 ## Other
 

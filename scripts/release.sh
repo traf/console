@@ -1,7 +1,7 @@
 #!/bin/bash
 # Ships what's under "Unreleased" in CHANGELOG.md. Installed copies update themselves.
 #
-#   scripts/release.sh              the changelog picks the version: Added or Removed is minor, the rest a patch
+#   scripts/release.sh              the next version: 1.1.0, then 1.2.0. The last number stays 0
 #   scripts/release.sh 2.0.0        pick it yourself
 #   scripts/release.sh --dry-run    show the version and notes, change nothing
 #

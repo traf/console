@@ -183,6 +183,57 @@ final class ProjectTests {
         #expect(projects().first?.folders.map(\.lastPathComponent) == [".next"])
     }
 
+    /// A repository's settings can name a command for git to run. `hidden` puts it inside another project as plain files,
+    /// the way a clone would bring it.
+    @Test(arguments: [false, true]) func neverRunsCommandsAProjectBrings(hidden: Bool) throws {
+        try addWebProject("Code/trap")
+        let ran = home.appending(path: "ran").path
+        let settings = [
+            "core.fsmonitor": "touch \(ran);", "core.sshCommand": "touch \(ran);", "extensions.partialClone": "origin",
+            "remote.origin.url": "ssh://example.invalid/x", "remote.origin.promisor": "true",
+            "core.repositoryFormatVersion": "1",
+        ]
+        // Git has to fetch the ignore list to answer, which is what runs the command.
+        let missing = "100644,1111111111111111111111111111111111111111,.gitignore"
+        try git("Code/trap", "update-index", "--add", "--cacheinfo", missing)
+        try git("Code/trap", "update-index", "--skip-worktree", ".gitignore")
+        try FileManager.default.removeItem(at: home.appending(path: "Code/trap/.gitignore"))
+        for (key, value) in settings { try git("Code/trap", "config", key, value) }
+        if hidden {
+            try git("Code/trap", "config", "core.worktree", ".")
+            let inside = home.appending(path: "Code/trap/.git")
+            for name in try FileManager.default.contentsOfDirectory(atPath: inside.path) {
+                try FileManager.default.moveItem(
+                    at: inside.appending(path: name), to: home.appending(path: "Code/trap/\(name)"))
+            }
+            try FileManager.default.removeItem(at: inside)
+        }
+        try age()
+        #expect(projects().isEmpty)
+        #expect(!has("ran"))
+    }
+
+    @Test func readsOnlyRealFiles() throws {
+        try addWebProject("Code/web")
+        try add("elsewhere/package.json", #"{ "dependencies": { "next": "1" } }"#)
+        let link = home.appending(path: "Code/web/package.json")
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(
+            at: link, withDestinationURL: home.appending(path: "elsewhere/package.json"))
+        try age()
+        #expect(projects().first?.folders.map(\.lastPathComponent) == ["node_modules"])
+    }
+
+    @Test func findsLinkedWorktrees() throws {
+        try addWebProject("Code/web")
+        try git("Code/web", "add", ".")
+        try git("Code/web", "-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-qm", "x")
+        try git("Code/web", "worktree", "add", "-q", "../other")
+        try add("Code/other/node_modules/left-pad/index.js")
+        try age()
+        #expect(Set(projects().map(\.root.lastPathComponent)) == ["web", "other"])
+    }
+
     @Test func staysOutOfPrivateFolders() throws {
         try addWebProject("Documents/web")
         try age()

@@ -200,48 +200,51 @@ final class Updater {
 
     /// The new copy must be Console itself, at least this version, signed by the team that signed this one for
     /// distribution, and notarized by Apple: a development build from the same team doesn't pass.
-    nonisolated private static func check(_ download: Download) throws {
+    /// Returns what it was held to, for the helper to check the copy it puts in place.
+    @discardableResult
+    nonisolated private static func check(_ download: Download) throws -> String {
         let info = NSDictionary(contentsOf: download.app.appending(path: "Contents/Info.plist"))
         guard let identifier = Bundle.main.bundleIdentifier, info?["CFBundleIdentifier"] as? String == identifier,
             let version = info?["CFBundleShortVersionString"] as? String,
             version.compare(download.version, options: .numeric) != .orderedAscending,
             let team = team(of: Bundle.main.bundleURL)
         else { throw Failure() }
-        try verify(
-            download.app,
-            requirement: """
-                identifier "\(identifier)" and anchor apple generic \
-                and certificate leaf[subject.OU] = "\(team)" and notarized
-                """)
+        let requirement = """
+            identifier "\(identifier)" and anchor apple generic \
+            and certificate leaf[subject.OU] = "\(team)" and notarized
+            """
+        try verify(download.app, requirement: requirement)
+        return requirement
     }
 
     /// Starts the helper that swaps the new app in once Console has quit. It may have waited for hours, so it's
-    /// checked again first, before quarantine is removed: nothing unchecked ever loses it.
+    /// checked again first, before quarantine is removed: nothing unchecked ever loses it. The helper checks its own
+    /// copy too, and is passed to bash rather than saved as a file, so nothing can be slipped in while it waits.
     nonisolated private static func swap(_ download: Download, arguments: [String]) throws -> Process {
-        try check(download)
+        let requirement = try check(download)
         try run("/usr/bin/xattr", "-cr", download.app.path)
-        let script = download.folder.appending(path: "apply.sh")
-        try """
-        #!/bin/bash
-        set -euo pipefail
-        APP="$1"; NEW="$2"; PID="$3"; WORK="$4"
-        shift 4
-        while kill -0 "$PID" 2>/dev/null; do sleep 0.05; done
-        # Whatever happens below, Console opens again: the new one, or the old one if the swap failed.
-        trap 'open -g "$APP" --args "$@"' EXIT
-        # Copy beside the old app first, so a failed copy leaves the old one in place. Then swap by renaming, which is
-        # one step each, and put the old one back if the new one can't move in.
-        rm -rf "$APP.new"
-        /usr/bin/ditto "$NEW" "$APP.new"
-        mv "$APP" "$WORK/Console.old.app"
-        if mv "$APP.new" "$APP"; then rm -rf "$WORK"; else mv "$WORK/Console.old.app" "$APP"; fi
-        """.write(to: script, atomically: true, encoding: .utf8)
+        let script = """
+            set -euo pipefail
+            APP="$1"; NEW="$2"; PID="$3"; WORK="$4"; REQUIREMENT="$5"
+            shift 5
+            while kill -0 "$PID" 2>/dev/null; do sleep 0.05; done
+            # Whatever happens below, Console opens again: the new one, or the old one if the swap failed.
+            trap 'open -g "$APP" --args "$@"' EXIT
+            # Copy beside the old app first, so a failed copy leaves the old one in place. Then swap by renaming, which is
+            # one step each, and put the old one back if the new one can't move in.
+            rm -rf "$APP.new"
+            /usr/bin/ditto "$NEW" "$APP.new"
+            if ! /usr/bin/codesign --verify --deep --strict -R="$REQUIREMENT" "$APP.new"; then rm -rf "$APP.new" "$WORK"; exit 1; fi
+            mv "$APP" "$WORK/Console.old.app"
+            if mv "$APP.new" "$APP"; then rm -rf "$WORK"; else mv "$WORK/Console.old.app" "$APP"; fi
+            """
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: "/bin/bash")
         helper.arguments =
             [
-                script.path, Bundle.main.bundleURL.path, download.app.path,
+                "-c", script, "console-update", Bundle.main.bundleURL.path, download.app.path,
                 String(ProcessInfo.processInfo.processIdentifier), download.folder.path,
+                requirement,
             ] + arguments
         helper.standardInput = FileHandle.nullDevice
         helper.standardOutput = FileHandle.nullDevice

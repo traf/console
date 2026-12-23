@@ -154,7 +154,8 @@ extension Project {
                 return text(of: folder.appending(path: "CACHEDIR.TAG"))?.hasPrefix(cacheSignature) == true
             }
             if has("Build", in: folder),
-                let info = NSDictionary(contentsOf: folder.appending(path: "info.plist")),
+                case let file = folder.appending(path: "info.plist"), isSmallFile(file),
+                let info = NSDictionary(contentsOf: file),
                 let workspace = info["WorkspacePath"] as? String
             {
                 return FileManager.default.fileExists(atPath: workspace)
@@ -167,23 +168,39 @@ extension Project {
     /// How tools mark a folder as safe to delete (https://bford.info/cachedir).
     private static let cacheSignature = "Signature: 8a477f597d28d172789f06886806bc55"
 
-    private static func text(of file: URL) -> String? { try? String(contentsOf: file, encoding: .utf8) }
+    private static func text(of file: URL) -> String? {
+        isSmallFile(file) ? try? String(contentsOf: file, encoding: .utf8) : nil
+    }
+
+    /// A real file of a sensible size, not a link: a project could point one at something endless, like `/dev/zero`.
+    private static func isSmallFile(_ file: URL) -> Bool {
+        let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+        return values?.isRegularFile == true && values?.fileSize ?? .max < 4_000_000
+    }
 
     /// Git ignores the folder, and nothing in it was committed anyway.
     private static func isDisposable(_ folder: URL, in root: URL, git: String) -> Bool {
         guard folder.path.hasPrefix(root.path + "/") else { return false }
-        let ask = ["-C", root.path, "-c", "core.fsmonitor=false"]
-        guard Command.run(git, ask + ["check-ignore", "-q", "--", folder.path]) != nil,
-            let tracked = Command.run(git, ask + ["ls-files", "-z", "--", folder.path])
+        guard ask(git, in: root.path, "check-ignore", "-q", "--", folder.path) != nil,
+            let tracked = ask(git, in: root.path, "ls-files", "-z", "--", folder.path)
         else { return false }
         return tracked.isEmpty
     }
 
     private static func repository(of folder: URL, git: String) -> URL? {
         let parent = folder.deletingLastPathComponent().path
-        guard let output = Command.run(git, ["-C", parent, "rev-parse", "--show-toplevel"]) else { return nil }
+        guard let output = ask(git, in: parent, "rev-parse", "--show-toplevel") else { return nil }
         let path = String(decoding: output, as: UTF8.self).trimmingCharacters(in: .newlines)
         return path.isEmpty ? nil : URL(filePath: path, directoryHint: .isDirectory)
+    }
+
+    /// Asks git about a project without trusting it. A repository's own settings can name commands for git to run, to
+    /// watch files or to fetch what's missing, and one can hide inside another as plain files, so a clone brings it
+    /// along. So: no file watcher, no fetching, and no repository that isn't a normal `.git`.
+    private static func ask(_ git: String, in folder: String, _ question: String...) -> Data? {
+        Command.run(
+            git, ["-C", folder, "-c", "core.fsmonitor=false", "-c", "safe.bareRepository=explicit"] + question,
+            environment: ["GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "", "GIT_OPTIONAL_LOCKS": "0"])
     }
 
     /// Git itself, not `/usr/bin/git`, which offers to install developer tools when there are none.

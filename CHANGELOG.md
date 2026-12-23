@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed a security hole where a booby-trapped project could run commands on your Mac
+- Changed updates to check themselves once more before installing
+
 ## 1.0.0
 
 - Added Stim, to keep your Mac awake
