@@ -1,0 +1,24 @@
+import ConsoleKit
+import SwiftUI
+
+/// A utility on the home page: its readings as cards side by side, its lists as rows on one card, its switches as cards
+/// in the two-column grid, and its notices.
+struct UtilitySection: View {
+    let utility: any Utility
+    let sections: Sections
+
+    var body: some View {
+        PanelSection(title: utility.name, icon: utility.icon, sections: sections) {
+            if !utility.meters.isEmpty {
+                CardGrid(columns: utility.meters.count) { ForEach(utility.meters) { MeterTile(meter: $0) } }
+            }
+            ForEach(utility.rankings) { ranking in
+                RowCard { RankingRows(ranking: ranking) }
+            }
+            if !utility.cards.isEmpty {
+                CardGrid { ForEach(utility.cards) { CardTile(card: $0) } }
+            }
+            ForEach(utility.notices) { NoticeRow(notice: $0) }
+        }
+    }
+}

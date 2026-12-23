@@ -3,7 +3,7 @@ import AVFoundation
 
 // See make.sh. It's one continuous shot, filmed in three parts. They're filmed clean and kept; words and sound go on at the end, so changing those is quick.
 setvbuf(stdout, nil, _IONBF, 0)
-for f in ["Geist", "GeistMono"] { CTFontManagerRegisterFontsForURL(home.appending(path: "../../Resources/Fonts/" + f + ".ttf") as CFURL, .process, nil) }
+for f in ["Geist", "GeistMono"] { CTFontManagerRegisterFontsForURL(home.appending(path: "../../apps/mac/Resources/Fonts/" + f + ".ttf") as CFURL, .process, nil) }
 let shots: [(name: String, from: Int, to: Int)] = [("open", 0, 402), ("lid", 402, 714), ("desk", 714, 1470)]
 let args = CommandLine.arguments, film = Film(), fps = 60.0, draft = args.contains("draft"), folder = home.appending(path: draft ? "build/draft" : "build/final")
 try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

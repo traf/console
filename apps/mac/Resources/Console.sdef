@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<dictionary title="Console">
+	<suite name="Console" code="Cnsl" description="Flip the switches on Console’s panel">
+		<command name="toggle" code="CnslTogl" description="Flip a switch, and wait until it’s done">
+			<cocoa class="ToggleSwitch"/>
+			<direct-parameter type="text" description="The switch’s title, such as Stim"/>
+			<result type="text" description="How it is now, such as Stim enabled"/>
+		</command>
+	</suite>
+</dictionary>

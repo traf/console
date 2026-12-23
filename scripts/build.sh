@@ -4,7 +4,8 @@
 # Set CONSOLE_SIGNING_IDENTITY to pick a signing identity.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-staging=$(mktemp -d .build/console-XXXXXX)
+mkdir -p apps/mac/.build
+staging=$(mktemp -d apps/mac/.build/console-XXXXXX)
 trap 'rm -rf "$staging"' EXIT
 
 # Stim+ needs the app and helper signed by one Apple team; ad-hoc builds only run Stim.

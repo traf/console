@@ -39,7 +39,7 @@ if not notes:
 if command == "notes":
     print(notes)
 elif command == "next":
-    current = plistlib.loads((root / "Resources/Info.plist").read_bytes())["CFBundleShortVersionString"]
+    current = plistlib.loads((root / "apps/mac/Resources/Info.plist").read_bytes())["CFBundleShortVersionString"]
     major, minor, _ = map(int, current.split("."))
     if current not in (version for version, _ in sections):
         print(current)  # Not out yet: the first release.

@@ -8,6 +8,10 @@ let power = [
     Card(icon: .zap, title: "Stim", detail: "Display stays awake", isOn: true) {},
     Card(icon: .lightning, title: "Stim+", detail: "Awake with lid closed", isOn: false) {},
 ]
+let tools = [
+    Card(icon: .camera, title: "Mirror", detail: "Live camera preview", isOn: false) {},
+    Card(icon: .torch, title: "Flashlight", detail: "Bright white screen", isOn: false) {},
+]
 let interface = [
     Card(icon: .layoutBottom, title: "Hide Dock", detail: "Hover edge to show", isOn: true) {},
     Card(icon: .layoutTop, title: "Hide menu bar", detail: "Move cursor up to show", isOn: false) {},
@@ -35,6 +39,7 @@ let junk: [(icon: Icon, title: String, value: String)] = [
     private var order: [String] = []
     private var body = ""
     private var isLive = false
+    private var fit: CGFloat = 1
 
     init(dark: Bool) { self.dark = dark }
 
@@ -125,7 +130,8 @@ let junk: [(icon: Icon, title: String, value: String)] = [
 
     /// A hairline just inside the shape's edge, like `strokeBorder`.
     private func border(_ rect: CGRect, radius: CGFloat, _ stroke: String) {
-        box(rect.insetBy(dx: 0.5, dy: 0.5), radius: radius - 0.5, "fill=\"none\" \(stroke)")
+        let width = fit == 1 ? "" : " stroke-width=\"\(n(fit))\""
+        box(rect.insetBy(dx: fit / 2, dy: fit / 2), radius: radius - fit / 2, "fill=\"none\" \(stroke)\(width)")
     }
 
     private func glass(_ glass: Theme.Glass, _ attributes: String = "", rect: CGRect, radius: CGFloat) {
@@ -136,6 +142,13 @@ let junk: [(icon: Icon, title: String, value: String)] = [
     private func edge(_ rect: CGRect, radius: CGFloat) {
         let line = gradient(NSColor(Theme.Palette.edgeTop), NSColor(Theme.Palette.edgeBottom))
         border(rect, radius: radius, "stroke=\"\(line)\"")
+    }
+
+    /// The one card on the page: every tile's, whatever the scale it's drawn at. `fit` undoes the panel's smaller one, so
+    /// corners and borders match there too.
+    private func card(_ rect: CGRect) {
+        glass(Theme.Palette.glass, rect: rect, radius: Theme.Radius.inset * fit)
+        edge(rect, radius: Theme.Radius.inset * fit)
     }
 
     private func line(_ text: String, _ font: NSFont, _ tracking: CGFloat) -> CTLine {
@@ -249,10 +262,10 @@ let junk: [(icon: Icon, title: String, value: String)] = [
     /// `Tile`, with a switch when `isOn` is set. A live one turns on by itself, `delay` seconds after the first.
     func tile(
         _ icon: Glyph, _ title: String, _ detail: String, isOn: Bool?, delay: Double? = nil, x: CGFloat, y: CGFloat,
-        width: CGFloat
+        width: CGFloat, color: NSColor = .systemGreen
     ) {
         let rect = CGRect(x: 0, y: 0, width: width, height: Theme.Size.card)
-        let inset = Theme.Space.inset, radius = Theme.Radius.inset, live = delay != nil
+        let inset = Theme.Space.inset, radius = Theme.Radius.inset * fit, live = delay != nil
         isLive = isLive || live
         at(x, y, delay.map { " style=\"--t:\($0)s\"" } ?? "") {
             if live || isOn != true {
@@ -267,7 +280,7 @@ let junk: [(icon: Icon, title: String, value: String)] = [
                 live ? " class=\"tint\"" : "")
             if let isOn {
                 let y = inset + (Theme.Size.icon - 16) / 2
-                toggle(isOn: isOn, live: live, x: width - inset - Theme.Size.switchWidth, y: y)
+                toggle(isOn: isOn, live: live, color, x: width - inset - Theme.Size.switchWidth, y: y)
             }
             let titles = Theme.Typeface.title, details = Theme.Typeface.detail
             let low = rect.height - inset - height(details)
@@ -280,10 +293,10 @@ let junk: [(icon: Icon, title: String, value: String)] = [
     private func height(_ font: NSFont) -> CGFloat { (font.ascender - font.descender).rounded() }
 
     /// The native mini switch, measured.
-    private func toggle(isOn: Bool, live: Bool, x: CGFloat, y: CGFloat) {
+    private func toggle(isOn: Bool, live: Bool, _ color: NSColor, x: CGFloat, y: CGFloat) {
         let track = CGRect(x: x, y: y, width: Theme.Size.switchWidth, height: 16)
         if live || !isOn { box(track, radius: 8, paint(NSColor(white: dark ? 1 : 0, alpha: dark ? 0.12 : 0.1))) }
-        if live || isOn { box(track, radius: 8, paint(.systemGreen), live ? " class=\"on\"" : "") }
+        if live || isOn { box(track, radius: 8, paint(color), live ? " class=\"on\"" : "") }
         let knob = CGRect(x: x + 1.5 + (isOn && !live ? 12 : 0), y: y + 1.5, width: 21, height: 13)
         box(knob, radius: 6.5, "fill=\"#fff\"", live ? " class=\"knob\"" : "")
     }
@@ -305,11 +318,55 @@ let junk: [(icon: Icon, title: String, value: String)] = [
     func grid(_ cards: [Card], width: CGFloat, y: CGFloat = 0, delays: [Double?] = []) {
         let column = (width - Theme.Space.gap) / 2
         for (index, card) in cards.enumerated() {
+            // These open instead of switching on.
+            let left = CGFloat(index % 2) * (column + Theme.Space.gap)
+            let top = y + CGFloat(index / 2) * (Theme.Size.card + Theme.Space.gap)
+            let opens = ["Mirror", "Flashlight"].contains(card.title)
             tile(
-                card.glyph, card.title, card.detail, isOn: card.isOn,
-                delay: index < delays.count ? delays[index] : nil,
-                x: CGFloat(index % 2) * (column + Theme.Space.gap),
-                y: y + CGFloat(index / 2) * (Theme.Size.card + Theme.Space.gap), width: column)
+                card.glyph, card.title, card.detail, isOn: opens ? nil : card.isOn,
+                delay: index < delays.count ? delays[index] : nil, x: left, y: top, width: column)
+            if opens {
+                glyph(
+                    .icon(.expandSimple), x: left + column - Theme.Space.inset - Theme.Size.glyph,
+                    y: top + Theme.Space.inset + (Theme.Size.icon - Theme.Size.glyph) / 2, size: Theme.Size.glyph, secondary)
+            }
+        }
+    }
+
+    /// Appearance in settings, and what it does to the cards.
+    func appearance(width: CGFloat) {
+        let row = Theme.Size.row + 2 * Theme.Space.compact, inset = Theme.Space.inset, mark = Theme.Size.mark
+        let rect = CGRect(x: 0, y: 0, width: width, height: 2 * row + Theme.Size.line)
+        card(rect)
+        // `DropdownRow`
+        for (index, setting) in [("Theme", dark ? "Dark" : "Light"), ("Toggle color", "Blue")].enumerated() {
+            let top = CGFloat(index) * (row + Theme.Size.line), middle = top + row / 2, font = Theme.Typeface.detail
+            if index > 0 { box(CGRect(x: inset, y: top - 1, width: width - inset, height: 1), paint(.separatorColor)) }
+            text(setting.0, Theme.Typeface.title, primary, x: inset, middle: middle, weight: 16)
+            let end = width - inset - mark
+            glyph(.icon(.chevronGrabber), x: end, y: middle - mark / 2, size: mark, secondary)
+            text(
+                setting.1, font, secondary, x: end - Theme.Space.tight - self.width(setting.1, font), middle: middle,
+                weight: dark ? 16 : 0)
+        }
+        let column = (width - Theme.Space.gap) / 2
+        for (index, card) in interface.prefix(2).enumerated() {
+            tile(
+                card.glyph, card.title, card.detail, isOn: true, x: CGFloat(index) * (column + Theme.Space.gap),
+                y: rect.maxY + Theme.Space.gap, width: column, color: .systemBlue)
+        }
+    }
+
+    /// Section labels, larger than in the app, with the middle one picked up.
+    func order(width: CGFloat) {
+        let scale: CGFloat = 1.32, pad = Theme.Space.inset
+        let tall = Theme.Size.card / 3, label = height(Theme.Typeface.label) * scale
+        for (index, name) in [("Power", Icon.batteryFull), ("Tools", .toolbox), ("Interface", .window)].enumerated() {
+            let top = CGFloat(index) * tall, isLifted = index == 1
+            if isLifted { card(CGRect(x: 0, y: top, width: width, height: tall)) }
+            at(pad, top + (tall - label) / 2, scale: scale) {
+                _ = section(name.0, name.1, width: (width - 2 * pad) / scale, y: 0, isLifted ? primary : tertiary)
+            }
         }
     }
 
@@ -318,7 +375,7 @@ let junk: [(icon: Icon, title: String, value: String)] = [
         let row = Theme.Size.row + 2 * Theme.Space.compact, inset = Theme.Space.inset
         let rect = CGRect(
             x: 0, y: 0, width: width, height: CGFloat(junk.count) * (row + Theme.Size.line) - Theme.Size.line)
-        glass(Theme.Palette.glass, rect: rect, radius: Theme.Radius.inset)
+        card(rect)
         let start = inset + Theme.Size.icon + Theme.Space.compact, value = Theme.Typeface.value
         for (index, entry) in junk.enumerated() {
             let top = CGFloat(index) * (row + Theme.Size.line), middle = top + row / 2
@@ -331,7 +388,6 @@ let junk: [(icon: Icon, title: String, value: String)] = [
                 entry.value, value, secondary, x: width - inset - self.width(entry.value, value), middle: middle,
                 weight: dark ? 16 : 0)
         }
-        edge(rect, radius: Theme.Radius.inset)
     }
 
     /// The whole panel, as tall as it gets, with what's past the end fading out.
@@ -357,13 +413,20 @@ let junk: [(icon: Icon, title: String, value: String)] = [
             .icon(.settingsSliderHor), x: button.midX - Theme.Size.glyph / 2, y: middle - Theme.Size.glyph / 2,
             size: Theme.Size.glyph, primary)
 
+        // `BottomFade`, from the top down.
+        let stops = stride(from: 0, through: 1, by: 0.125).map {
+            "<stop offset=\"\($0)\" stop-color=\"#fff\" stop-opacity=\"\(n(BottomFade.opacity(at: 1 - $0)))\"/>"
+        }.joined()
         let fade = part("fade") {
-            "<linearGradient id=\"\($0)f\" gradientUnits=\"userSpaceOnUse\" x2=\"0\" y1=\"\(n(size.height - Theme.Space.edge))\" y2=\"\(n(size.height))\"><stop stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/></linearGradient><mask id=\"\($0)\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"\(n(size.width))\" height=\"\(n(size.height))\"><rect width=\"\(n(size.width))\" height=\"\(n(size.height))\" fill=\"url(#\($0)f)\"/></mask>"
+            "<linearGradient id=\"\($0)f\" gradientUnits=\"userSpaceOnUse\" x2=\"0\" y1=\"\(n(size.height - Theme.Size.footer))\" y2=\"\(n(size.height))\">\(stops)</linearGradient><mask id=\"\($0)\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"\(n(size.width))\" height=\"\(n(size.height))\"><rect width=\"\(n(size.width))\" height=\"\(n(size.height))\" fill=\"url(#\($0)f)\"/></mask>"
         }
+        fit = Theme.Size.panel / inside
         body += "<g mask=\"url(#\(fade))\">"
         at(Theme.Space.edge, 0) {
             var y = Theme.Size.header
-            for (name, icon, cards) in [("Power", Icon.batteryFull, power), ("Interface", .window, interface)] {
+            for (name, icon, cards) in [
+                ("Power", Icon.batteryFull, power), ("Tools", .toolbox, tools), ("Interface", .window, interface),
+            ] {
                 y = section(name, icon, width: inside, y: y)
                 grid(cards, width: inside, y: y)
                 let rows = CGFloat((cards.count + 1) / 2)
@@ -378,16 +441,23 @@ let junk: [(icon: Icon, title: String, value: String)] = [
             }
         }
         body += "</g>"
+        fit = 1
     }
 
     /// `SectionHeading`. Gives back where its cards start.
-    private func section(_ name: String, _ icon: Icon, width: CGFloat, y: CGFloat) -> CGFloat {
+    private func section(_ name: String, _ icon: Icon, width: CGFloat, y: CGFloat, _ color: NSColor? = nil) -> CGFloat {
+        let color = color ?? tertiary
         let font = Theme.Typeface.label, tracking = Theme.Typeface.labelTracking, tall = height(font)
         let start = Theme.Size.labelIcon + Theme.Space.tight, title = name.uppercased()
-        glyph(.icon(icon), x: 0, y: y + (tall - Theme.Size.labelIcon) / 2, size: Theme.Size.labelIcon, tertiary)
-        text(title, font, tertiary, x: start, middle: y + tall / 2, tracking: tracking, weight: 16)
+        glyph(.icon(icon), x: 0, y: y + (tall - Theme.Size.labelIcon) / 2, size: Theme.Size.labelIcon, color)
+        text(title, font, color, x: start, middle: y + tall / 2, tracking: tracking, weight: 16)
         let end = start + self.width(title, font, tracking: tracking) + Theme.Space.compact
-        box(CGRect(x: end, y: y + (tall / 2).rounded(.down), width: width - end, height: 1), paint(.separatorColor))
+        let handle = width - Theme.Size.mark
+        box(
+            CGRect(
+                x: end, y: y + (tall / 2).rounded(.down), width: handle - Theme.Space.compact - end, height: 1),
+            paint(.separatorColor))
+        glyph(.icon(.dragHandle), x: handle, y: y + (tall - Theme.Size.mark) / 2, size: Theme.Size.mark, color)
         return y + tall + Theme.Space.compact
     }
 
@@ -456,10 +526,24 @@ let junk: [(icon: Icon, title: String, value: String)] = [
                 CGSize(width: cards, height: 2 * step - Theme.Space.gap),
                 { self.grid(interface, width: cards, delays: [2, 2.4, 2.8, 3.2]) }
             ),
+            (
+                "Tools", "Quick mirror & flashlight", CGSize(width: cards, height: Theme.Size.card),
+                { self.grid(tools, width: cards) }
+            ),
+            (
+                "Reorder sections", "Drag them into any order", CGSize(width: cards, height: Theme.Size.card),
+                { self.order(width: cards) }
+            ),
+            (
+                "Theming", "Light, dark & toggle colors", CGSize(width: cards, height: 97 + step),
+                { self.appearance(width: cards) }
+            ),
         ]
         let frames = [
             CGRect(x: 0, y: 0, width: half, height: 612), CGRect(x: half + gap, y: 0, width: half, height: 252),
             CGRect(x: half + gap, y: 268, width: half, height: 344), CGRect(x: 0, y: 628, width: width, height: 270),
+            CGRect(x: 0, y: 914, width: half, height: 252), CGRect(x: half + gap, y: 914, width: half, height: 252),
+            CGRect(x: 0, y: 1182, width: width, height: 270),
         ]
         var y: CGFloat = 0
         for (show, frame) in zip(shows, frames) {

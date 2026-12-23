@@ -11,7 +11,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail() { echo "✗ $1" >&2; exit 1; }
-plist=Resources/Info.plist
+plist=apps/mac/Resources/Info.plist
 
 # --- Version -------------------------------------------------------------------------------------------------
 notes=$(scripts/changelog.py notes)

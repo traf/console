@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added Tools section with Mirror & Flashlight
+- Added reordering of sections
+- Added theme & toggle color settings
+- Added configurable keyboard shortcut to open Console
+- Added Raycast & AppleScript control
+
 ## 1.2.0
 
 - Added switches to toggle menu bar and Dock visibility

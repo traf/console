@@ -4,7 +4,7 @@ name: Check
 # Skipped when only words or images change; docs.yml checks those without waiting for a Mac.
 on:
   pull_request:
-    paths-ignore: ["**.md", "docs/**", LICENSE, ".github/ISSUE_TEMPLATE/**"]
+    paths-ignore: ["**.md", "assets/**", LICENSE, ".github/ISSUE_TEMPLATE/**"]
   workflow_dispatch:
 
 permissions:

@@ -3,7 +3,7 @@ name: Docs
 on:
   push:
     branches: [main]
-    paths: &docs ["**.md", "docs/**"]
+    paths: &docs ["**.md", "assets/readme/pictures/**"]
   pull_request:
     paths: *docs
 
