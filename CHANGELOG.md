@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.0
+
 - Added switches to toggle menu bar and Dock visibility
 - Added automatic update switch in settings
 - Improved clarity of copy throughout the app
