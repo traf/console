@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Geist; src: url(../../Resources/Fonts/Geist.ttf); font-weight: 100 900 }
+  * { box-sizing: border-box; margin: 0 }
+  img, svg { display: block }
+
+  body { font-family: Geist; -webkit-font-smoothing: antialiased; color: var(--text) }
+  .dark { --text: #fff; --quiet: #9198a1; --tile: #ffffff0a; --edge: #ffffff14; --panel: #ffffff0a; --button: #fff; --label: #111; }
+  .light { --text: #111; --quiet: #636c76; --tile: #f5f5f7; --edge: #0000000d; --panel: #f1f1f3; --button: #111; --label: #fff; }
+
+  h1, h2, h3, .button { font-weight: 600 }
+  h1 { font-size: 48px; line-height: 52px; letter-spacing: -0.04em }
+  h2 { font-size: 24px; line-height: 28px; letter-spacing: -0.025em }
+  h3 { font-size: 18px; line-height: 24px; letter-spacing: -0.015em }
+  p { color: var(--quiet); font-size: 16px; line-height: 24px; letter-spacing: -0.01em; margin-top: 4px }
+  h3 + p, .needs { font-size: 14px; line-height: 20px; letter-spacing: 0 }
+
+  /* The headline is 64% of the README's width and the button 36%, side by side. The space below them is part of both. */
+  #headline { width: 496px; padding: 24px 0 32px }
+  .brand { display: flex; align-items: center; gap: 6px; margin: 0 0 40px -6px; font-size: 24px; font-weight: 600; line-height: 28px; letter-spacing: -0.025em }
+  .brand svg { width: 48px }
+  #download { width: 280px; padding-bottom: 32px; display: grid; justify-items: end }
+  .button { height: 48px; padding: 0 28px; border-radius: 24px; background: var(--button); color: var(--label); font-size: 16px; line-height: 48px; letter-spacing: -0.01em }
+  .needs { margin-top: 12px }
+
+  #features { width: 774px; display: grid; gap: 16px; grid-template-columns: repeat(6, 1fr); grid-template-rows: 252px 344px 270px auto }
+  .tile { background: var(--tile); border: 1px solid var(--edge); border-radius: 20px; padding: 27px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; grid-column: span 2 }
+  .tile img { width: 323px }
+  .panel { grid-row: span 2 }
+  .panel, .awake, .space { grid-column: span 3 }
+  .panel img { border-radius: 16px; background: var(--panel) }
+  .screen { grid-column: span 6; flex-direction: row; align-items: center }
+
+  .desktop { zoom: 1.25 }
+  .phone { zoom: 1.5 }
+  .phone .wide, .desktop .narrow { display: none }
+  .phone h1 { font-size: 28px; line-height: 32px }
+  .phone #headline { width: 218px; padding: 8px 0 24px }
+  .phone .brand { gap: 4px; margin: 0 0 28px -5px; font-size: 20px; line-height: 24px }
+  .phone .brand svg { width: 40px }
+  .phone #download { width: 122px; padding-bottom: 24px }
+  .phone .button { height: 40px; padding: 0 20px; font-size: 15px; line-height: 40px }
+  .phone .needs { font-size: 12px; line-height: 16px; margin-top: 8px }
+  .phone #features { width: 340px; gap: 12px; grid-template: none / 1fr }
+  .phone .tile { grid-column: auto; grid-row: auto; padding: 19px; gap: 20px; flex-direction: column; align-items: stretch }
+  .phone .tile img { width: 100%; margin: 0 }
+</style>
+<body>
+  <section id="headline">
+    <div class="brand"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" fill="currentColor" d="M10.1289 2.96207C11.2872 2.2952 12.7128 2.2952 13.8711 2.96207L19.1211 5.98477C20.2836 6.65405 21 7.89326 21 9.23461V14.7657C21 16.1071 20.2836 17.3463 19.1211 18.0155L13.871 21.0382C12.7128 21.7051 11.2872 21.7051 10.1289 21.0383L4.87899 18.0158C3.71649 17.3466 3 16.1073 3 14.7659V9.23459C3 7.89323 3.71645 6.65402 4.87891 5.98474L10.1289 2.96207ZM8.37503 12C8.37503 9.99797 9.998 8.375 12 8.375C14.0021 8.375 15.625 9.99797 15.625 12C15.625 14.002 14.0021 15.625 12 15.625C9.998 15.625 8.37503 14.002 8.37503 12Z"/></svg>Console</div>
+    <h1>A tiny control<br class="narrow"> panel<br class="wide"> for<br class="narrow"> your Mac</h1>
+  </section>
+  <section id="download">
+    <span class="button">Download<span class="wide"> for macOS</span></span>
+    <p class="needs"><span class="wide">Requires M1 or later and macOS 26+</span><span class="narrow">M1 &amp; macOS 26+</span></p>
+  </section>
+  <section id="features">
+    <div class="tile panel"><div><h2>Lives in your menu bar</h2><p>Everything on one small panel</p></div><img data-card="panel"></div>
+    <div class="tile awake"><div><h2>Keep it awake</h2><p>Even with the lid closed</p></div><img data-card="awake"></div>
+    <div class="tile space"><div><h2>Free up space</h2><p>See what’s taking it up, then clear it</p></div><img data-card="space"></div>
+    <div class="tile screen"><div><h2>Clear the screen</h2><p>Hide Dock, menu bar and desktop icons</p></div><img data-card="screen"></div>
+    <div class="tile"><div><h3>Open source</h3><p>Read it, or build it</p></div></div>
+    <div class="tile"><div><h3>Private</h3><p>Nothing leaves your Mac</p></div></div>
+    <div class="tile"><div><h3>Up to date</h3><p>Updates itself when idle</p></div></div>
+  </section>
+</body>
+<script>
+  const look = new URLSearchParams(location.search).get("look") ?? "dark desktop"
+  document.body.className = look
+  for (const img of document.querySelectorAll("img")) img.src = `build/cards/${img.dataset.card}-${look.split(" ")[0]}.png`
+</script>

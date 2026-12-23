@@ -1,6 +1,6 @@
 # Console
 
-A native menu bar utility for Mac: one icon, one panel of cards. Each feature is a module that describes its cards as data; the app draws them.
+A tiny control panel for your Mac: one icon in the menu bar, one panel of cards. Native. Each feature is a module that describes its cards as data; the app draws them.
 
 macOS 26+, Apple silicon, Swift 6.2, SwiftUI, no dependencies.
 
@@ -12,7 +12,7 @@ scripts/check.sh                       # what CI runs: changelog, README, format
 swift test --filter StimTests          # one suite
 swift format -i -r Sources Tests       # format
 scripts/icons.py                       # after adding a case to Icon.swift
-scripts/readme.py                      # match the README's feature cards to the app
+assets/readme/make.sh                  # redraw the README's pictures from the app
 ```
 
 Finish every change with `scripts/check.sh` passing.
@@ -40,7 +40,8 @@ Sources/
 Resources/            App icon, fonts, Info.plist
 Tests/                What breaks quietly
 docs/macos.md         macOS behavior we learned the hard way
-assets/               Launch video and the code that films it. Not part of the app
+docs/readme/          The README's pictures, drawn by assets/readme
+assets/               Launch video and README pictures, and the code that makes them. Not part of the app
 ```
 
 Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities never import the app or each other.
@@ -121,12 +122,12 @@ When users would notice a change, add one bullet under **Unreleased** in `CHANGE
 
 ## Keeping the README in sync
 
-Every card and reading on the panel has a card in the README. Adding, renaming or removing one isn't done until the README and changelog say so too.
+The README is a landing page made of pictures, drawn by the app's own views. Adding, renaming or removing a card isn't done until the README and changelog say so too.
 
-- `scripts/readme.py` adds, removes and orders the cards and their icons. `scripts/check.sh` runs it and fails if anything was out of step
-- Write the one line it can't: what the feature does for the user, 24 characters at most so it stays on one line, no full stop
-- When a feature starts doing more or less, update its line. The script can't notice that
-- Each **Added** or **Removed** bullet in the changelog should match a README card or its line
+- Name every card and reading in the feature picture's alt text. `scripts/check.sh` fails if one is missing
+- Changed how a card looks or reads? Update the made-up cards in `assets/readme/render.swift`, run `assets/readme/make.sh`, and look at what changed in `docs/readme/`
+- The words and layout are in `assets/readme/page.html`. Phones get their own layout, so check both, in light and dark
+- Keep it short. The tiles show what Console is for, not every feature
 
 ## Releasing
 

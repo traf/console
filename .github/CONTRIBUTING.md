@@ -10,3 +10,12 @@ Bug fixes and small improvements are welcome. For a new feature, [open an issue]
 Found a security problem? [Report it privately](https://github.com/traf/console/security/advisories/new), not in an issue.
 
 You're responsible for what you submit, however it was written. Contributions are under the [MIT licence](../LICENSE).
+
+## Build it yourself
+
+```bash
+git clone https://github.com/traf/console.git
+cd console && scripts/build.sh
+```
+
+Needs Xcode 26. Stim+ also needs an Apple Development certificate.

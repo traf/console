@@ -68,7 +68,7 @@ final class Film {
     // MARK: Words
     /// Set as the app sets a card: a white title over one grey line.
     func overlay(_ t: Double, _ c: CGContext) {
-        caption("Console", "A native menu bar utility for Mac", t, 0.5, 2.3, c)
+        caption("Console", "A tiny control panel for your Mac", t, 0.5, 2.3, c)
         caption("Stay awake", "One click in the menu bar", t, 3.8, 5.4, c)
         caption("Lid closed", "Still awake", t, 8.7, 10.3, c)
         caption("Protection Override", "Gone from the menu bar", t, 13.7, 15.1, c)
