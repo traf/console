@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// How a row's open dropdown gets over its page, in Console's own style: macOS paints its menus in the system's color,
+/// How an open dropdown gets over its page, in Console's own style: macOS paints its menus in the system's color,
 /// whatever Console's is.
 private struct Dropdown {
-    let row: Anchor<CGRect>
+    let source: Anchor<CGRect>
     let list: DropdownList
 }
 
@@ -18,21 +18,25 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Hands this row's list, while it's open, up to the page that shows it.
+    /// Hands this one's list, while it's open, up to the page that shows it.
     func dropdown(_ list: DropdownList?) -> some View {
-        anchorPreference(key: DropdownKey.self, value: .bounds) { row in list.map { Dropdown(row: row, list: $0) } }
+        anchorPreference(key: DropdownKey.self, value: .bounds) { source in
+            list.map { Dropdown(source: source, list: $0) }
+        }
     }
 
-    /// Shows this page's open dropdown over it, centered on its row. A click elsewhere on the page closes it.
+    /// Shows this page's open dropdown over it, centered on what opened it and in line with its end. A click elsewhere on the page closes it.
     func dropdowns() -> some View {
         overlayPreferenceValue(DropdownKey.self) { dropdown in
             GeometryReader { page in
-                ZStack(alignment: .topTrailing) {
+                ZStack(alignment: .topLeading) {
                     if let dropdown {
-                        let y = page[dropdown.row].midY - dropdown.list.height / 2
+                        let source = page[dropdown.source]
+                        let x = min(source.maxX, page.size.width) - Theme.Size.dropdown
+                        let y = source.midY - dropdown.list.height / 2
                         Color.clear.contentShape(Rectangle()).onTapGesture(perform: dropdown.list.close)
                         dropdown.list
-                            .offset(y: max(min(y, page.size.height - dropdown.list.height), 0))
+                            .offset(x: max(x, 0), y: max(min(y, page.size.height - dropdown.list.height), 0))
                             .transition(.dropdown)
                     }
                 }

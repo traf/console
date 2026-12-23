@@ -56,6 +56,7 @@ struct Root: View {
                     }
                     .offset(x: page == .home ? 0 : -Theme.Size.panel)
                     .allowsHitTesting(page == .home)
+                    .environment(\.isPageShowing, page == .home)
                 sidePage
                     .padding([.horizontal, .bottom], Theme.Space.edge)
                     .onGeometryChange(for: CGFloat.self) {

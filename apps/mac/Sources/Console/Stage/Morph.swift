@@ -1,3 +1,4 @@
+import ConsoleKit
 import SwiftUI
 
 /// The picture's shape on its way between its card and the whole panel. Every edge is on a spring of its own: the ones
@@ -5,7 +6,8 @@ import SwiftUI
 struct Morph {
     /// The card, or the Mac's camera when there's no card to see.
     let home: CGRect
-    let full: CGRect
+    /// It can change on the way, such as when another shape is picked.
+    var full: CGRect
     /// Fades in place, for people who prefer less motion.
     var isStill = false
     /// How far along each edge is: 0 at home, 1 at full size, where it stops dead. Springing back from there would show
@@ -64,6 +66,25 @@ struct Morph {
     }
 
     private func mix(_ from: CGFloat, _ to: CGFloat, _ part: CGFloat) -> CGFloat { from + (to - from) * part }
+}
+
+extension CGRect {
+    /// The smallest of a shape that covers it. It grows down and to both sides, but stays on the screen.
+    func covered(by ratio: Ratio, within screen: CGRect) -> CGRect {
+        guard let shape = ratio.value else { return self }
+        let left = min(screen.minX, minX), right = max(screen.maxX, maxX), bottom = min(screen.minY, minY)
+        let width = max(min((height * shape).rounded(), right - left), width)
+        let height = max(min((width / shape).rounded(), maxY - bottom), height)
+        let x = min(max(midX - width / 2, left), right - width)
+        return CGRect(x: x, y: maxY - height, width: width, height: height)
+    }
+
+    /// Part of the way to another one.
+    func moved(to other: CGRect, by part: CGFloat) -> CGRect {
+        CGRect(
+            x: minX + (other.minX - minX) * part, y: minY + (other.minY - minY) * part,
+            width: width + (other.width - width) * part, height: height + (other.height - height) * part)
+    }
 }
 
 /// A value on a spring. It keeps its speed when it's sent elsewhere halfway, so changing your mind looks smooth.

@@ -27,6 +27,8 @@ enum Theme {
         static let panel: CGFloat = 360
         /// The panel's tallest, so it fits under the menu bar on the smallest Mac screens; content past it scrolls.
         static let panelMaxHeight: CGFloat = 528
+        /// The button that picks live video's shape, wide enough for the longest one.
+        static let ratio: CGFloat = 48
         static let menuBarIcon: CGFloat = 18
         /// The badge on the menu bar icon while something runs, and the gap cut around it.
         static let menuBarBadge: CGFloat = 8
@@ -82,6 +84,7 @@ enum Theme {
         static let inset: CGFloat = 10
         /// Inside something with the inset corner, a tight space in from it.
         static let nested = inset - Space.tight
+        static let mark: CGFloat = 2
         /// Added to live video's corners at its fastest.
         static let swell: CGFloat = 48
     }
@@ -91,6 +94,8 @@ enum Theme {
         static let panel = RoundedRectangle(cornerRadius: Radius.panel)
         static let inset = RoundedRectangle(cornerRadius: Radius.inset)
         static let nested = RoundedRectangle(cornerRadius: Radius.nested)
+        /// A picture of a shape, at the size of a mark.
+        static let mark = RoundedRectangle(cornerRadius: Radius.mark)
     }
 
     /// Every color follows macOS's light or dark mode. Dark is black glass; light is the same system inverted

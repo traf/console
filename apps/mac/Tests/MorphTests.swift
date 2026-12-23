@@ -1,3 +1,4 @@
+import ConsoleKit
 import Foundation
 import Testing
 
@@ -73,6 +74,20 @@ struct MorphTests {
         #expect(abs(morph.frame.width - before.width) < 80)
         #expect(run(&morph, open: false) < 120)
         #expect(morph.frame == home)
+    }
+
+    @Test(arguments: Ratio.allCases) func everyShapeCoversThePanelOnScreen(_ ratio: Ratio) {
+        let screen = CGRect(x: 8, y: 8, width: 1496, height: 900)
+        // In the middle, and near the right edge.
+        for x in [600.0, 1140] {
+            let panel = full.offsetBy(dx: x, dy: 380)
+            let shape = panel.covered(by: ratio, within: screen)
+            #expect(shape.contains(panel))
+            #expect(screen.contains(shape))
+            #expect(shape.maxY == panel.maxY)
+            if let value = ratio.value { #expect(abs(shape.width / shape.height - value) < 0.01) }
+        }
+        #expect(full.covered(by: .auto, within: screen) == full)
     }
 
     @Test func onlyFadesForLessMotion() {

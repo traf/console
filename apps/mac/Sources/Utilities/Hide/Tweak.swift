@@ -15,6 +15,7 @@ final class Tweak: Element {
     private let settings: [Setting]
     /// Processes that only read these settings at launch, restarted after a change (macOS relaunches them).
     private let restart: [String]
+    private let closesPanel: Bool
 
     @ObservationIgnored private lazy var control = Switch(
         id: id, turnOn: { [unowned self] in try await set(true) }, turnOff: { [unowned self] in try await set(false) },
@@ -22,17 +23,23 @@ final class Tweak: Element {
             await Task.detached { settings.allSatisfy { $0.read() == $0.value.printed } }.value
         })
 
-    init(id: String, icon: Icon, title: String, detail: String, settings: [Setting], restart: [String] = []) {
+    init(
+        id: String, icon: Icon, title: String, detail: String, settings: [Setting], restart: [String] = [],
+        closesPanel: Bool = false
+    ) {
         self.id = id
         self.icon = icon
         self.title = title
         self.detail = detail
         self.settings = settings
         self.restart = restart
+        self.closesPanel = closesPanel
     }
 
     var card: Card {
-        control.card(glyph: .icon(icon), title: title, detail: detail)
+        var card = control.card(glyph: .icon(icon), title: title, detail: detail)
+        card.closesPanel = closesPanel
+        return card
     }
 
     var notices: [Notice] { control.notices }
@@ -86,5 +93,14 @@ extension Tweak {
                 Setting(domain: "com.apple.WindowManager", key: "StageManagerHideWidgets", value: .bool(true)),
             ],
             restart: ["Finder"])
+    }
+
+    /// File, Edit & the rest, faded out until the pointer reaches the menu bar. macOS has it, without a switch for it.
+    /// Closes the panel, since macOS shows them while one of its panels is open.
+    static var appMenus: Tweak {
+        Tweak(
+            id: "appMenus", icon: .menu, title: "Hide app menus", detail: "Hover menu bar to show",
+            settings: [Setting(domain: "-g", key: "MenuBarShowMenuItemsOnHover", value: .bool(true))],
+            closesPanel: true)
     }
 }

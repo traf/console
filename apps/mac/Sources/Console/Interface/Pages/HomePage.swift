@@ -24,6 +24,7 @@ struct HomePage: View {
                     }
             }
         }
+        .dropdowns()
         .sensoryFeedback(.alignment, trigger: sections.names)
         // The panel can close with the button still down.
         .onDisappear { sections.drop() }

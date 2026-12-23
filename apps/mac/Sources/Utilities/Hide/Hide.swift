@@ -6,9 +6,9 @@ import ConsoleKit
 public final class Hide: Utility {
     /// Every hideable element this macOS has, in card order.
     private let elements: [any Element] = {
-        // macOS shows the indicator only since 27.3.
-        guard #available(macOS 27.3, *) else { return [Autohide.dock, Autohide.menuBar, Tweak.desktop] }
-        return [Autohide.dock, Autohide.menuBar, Tweak.desktop, ProtectionOverride()]
+        // macOS shows the indicator only since 27.3, and app menus haven't been tried on anything older.
+        guard #available(macOS 27.3, *) else { return [Autohide.dock, Tweak.desktop, Autohide.menuBar] }
+        return [Autohide.dock, Tweak.desktop, Autohide.menuBar, Tweak.appMenus, ProtectionOverride()]
     }()
 
     public init() {}

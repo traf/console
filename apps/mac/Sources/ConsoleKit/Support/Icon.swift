@@ -25,6 +25,7 @@ public enum Icon: String, View {
     case expandSimple = "expand-simple"
     case window = "window"
     case layoutTop = "layout-top"
+    case menu = "bars-three"
     case layoutBottom = "layout-bottom"
     case analytics = "analytics"
     case chip = "chip"
@@ -99,6 +100,8 @@ public enum Icon: String, View {
             #"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 5.75C3 4.23122 4.23122 3 5.75 3H18.25C19.7688 3 21 4.23122 21 5.75V18.25C21 19.7688 19.7688 21 18.25 21H5.75C4.23122 21 3 19.7688 3 18.25V5.75ZM5.75 4.5C5.05964 4.5 4.5 5.05964 4.5 5.75V10H19.5V5.75C19.5 5.05964 18.9404 4.5 18.25 4.5H5.75ZM6 7.25C6 6.42157 6.67157 5.75 7.5 5.75C8.32843 5.75 9 6.42157 9 7.25C9 8.07843 8.32843 8.75 7.5 8.75C6.67157 8.75 6 8.07843 6 7.25ZM10 7.25C10 6.83579 10.3358 6.5 10.75 6.5H17.25C17.6642 6.5 18 6.83579 18 7.25C18 7.66421 17.6642 8 17.25 8H10.75C10.3358 8 10 7.66421 10 7.25Z" fill="black"/></svg>"#
         case .layoutTop:
             #"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 9.75C3 8.23122 4.23122 7 5.75 7H18.25C19.7688 7 21 8.23122 21 9.75V18.25C21 19.7688 19.7688 21 18.25 21H5.75C4.23122 21 3 19.7688 3 18.25V9.75Z" fill="black"/><path d="M3 3.75C3 3.33579 3.33579 3 3.75 3H20.25C20.6642 3 21 3.33579 21 3.75C21 4.16421 20.6642 4.5 20.25 4.5H3.75C3.33579 4.5 3 4.16421 3 3.75Z" fill="black"/></svg>"#
+        case .menu:
+            #"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 5.75C2 5.33579 2.33579 5 2.75 5H21.25C21.6642 5 22 5.33579 22 5.75C22 6.16421 21.6642 6.5 21.25 6.5H2.75C2.33579 6.5 2 6.16421 2 5.75ZM2 12C2 11.5858 2.33579 11.25 2.75 11.25H21.25C21.6642 11.25 22 11.5858 22 12C22 12.4142 21.6642 12.75 21.25 12.75H2.75C2.33579 12.75 2 12.4142 2 12ZM2 18.25C2 17.8358 2.33579 17.5 2.75 17.5H21.25C21.6642 17.5 22 17.8358 22 18.25C22 18.6642 21.6642 19 21.25 19H2.75C2.33579 19 2 18.6642 2 18.25Z" fill="black"/></svg>"#
         case .layoutBottom:
             #"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M21 14.25C21 15.7688 19.7688 17 18.25 17H5.75C4.23122 17 3 15.7688 3 14.25V5.75C3 4.23122 4.23122 3 5.75 3H18.25C19.7688 3 21 4.23122 21 5.75V14.25Z" fill="black"/><path d="M21 20.25C21 20.6642 20.6642 21 20.25 21H3.75C3.33579 21 3 20.6642 3 20.25C3 19.8358 3.33579 19.5 3.75 19.5H20.25C20.6642 19.5 21 19.8358 21 20.25Z" fill="black"/></svg>"#
         case .analytics:

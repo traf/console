@@ -14,8 +14,9 @@ let tools = [
 ]
 let interface = [
     Card(icon: .layoutBottom, title: "Hide Dock", detail: "Hover edge to show", isOn: true) {},
-    Card(icon: .layoutTop, title: "Hide menu bar", detail: "Move cursor up to show", isOn: false) {},
     Card(icon: .wallpaper, title: "Hide desktop items", detail: "Icons & widgets", isOn: false) {},
+    Card(icon: .layoutTop, title: "Hide menu bar", detail: "Move cursor up to show", isOn: false) {},
+    Card(icon: .menu, title: "Hide app menus", detail: "Hover menu bar to show", isOn: true) {},
     Card(
         glyph: Bundle(
             path: "/System/Library/PrivateFrameworks/UniversalAccess.framework/Resources/AXVisualSupportAgent.app")?
@@ -330,7 +331,27 @@ let junk: [(icon: Icon, title: String, value: String)] = [
                     .icon(.expandSimple), x: left + column - Theme.Space.inset - Theme.Size.glyph,
                     y: top + Theme.Space.inset + (Theme.Size.icon - Theme.Size.glyph) / 2, size: Theme.Size.glyph, secondary)
             }
+            if card.title == "Mirror" {
+                ratio(
+                    right: left + column - Theme.Space.inset - Theme.Size.glyph - Theme.Space.cluster,
+                    middle: top + Theme.Space.inset + Theme.Size.icon / 2)
+            }
         }
+    }
+
+    /// `RatioDropdown`
+    private func ratio(right: CGFloat, middle: CGFloat) {
+        let size = CGSize(width: Theme.Size.ratio, height: Theme.Size.chip), mark = Theme.Size.mark
+        let rect = CGRect(x: right - size.width, y: middle - size.height / 2, width: size.width, height: size.height)
+        let name = Ratio.auto.rawValue, font = Theme.Typeface.label, label = width(name, font)
+        // The arrow counts for a third of its square.
+        let start = rect.midX - (label + Theme.Space.tight + mark / 3) / 2
+        glass(Theme.Palette.glass, rect: rect, radius: size.height / 2)
+        edge(rect, radius: size.height / 2)
+        text(name, font, secondary, x: start, middle: middle)
+        glyph(
+            .icon(.chevronGrabber), x: start + label + Theme.Space.tight - mark / 3, y: middle - mark / 2, size: mark,
+            secondary)
     }
 
     /// Appearance in settings, and what it does to the cards.
@@ -524,7 +545,7 @@ let junk: [(icon: Icon, title: String, value: String)] = [
             (
                 "Clear the screen", "Hide Dock, menu bar and desktop icons",
                 CGSize(width: cards, height: 2 * step - Theme.Space.gap),
-                { self.grid(interface, width: cards, delays: [2, 2.4, 2.8, 3.2]) }
+                { self.grid(Array(interface.prefix(4)), width: cards, delays: [2, 2.4, 2.8, 3.2]) }
             ),
             (
                 "Tools", "Quick mirror & flashlight", CGSize(width: cards, height: Theme.Size.card),

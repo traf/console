@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added switch to hide app menus until you hover the menu bar
+- Added aspect ratios to Mirror, from 9:16 to 16:9
+
 ## 1.3.0
 
 - Added Tools section with Mirror & Flashlight

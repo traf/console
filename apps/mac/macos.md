@@ -52,6 +52,7 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 
 - **Hide it the way System Settings does,** in three steps: save `_HIHideMenuBar`, call the window server, post `AppleInterfaceMenuBarHidingChangedNotification`. The desktop's menu bar follows the preference, so the window server alone changes nothing you can see. No permission needed
 - **It stays out while a menu bar panel is open,** so Console closes its own after hiding it
+- **App menus can hide on their own** with `MenuBarShowMenuItemsOnHover`, seen in 27.3. It works from the global domain, which needs no permission. The menu bar's own `com.apple.MenuBar` group has it too, but that folder is protected. They show while a panel is open
 - **Full screen is a separate setting,** `AppleMenuBarVisibleInFullscreen`. Console leaves it alone
 
 ## Dock

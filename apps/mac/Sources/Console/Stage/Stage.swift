@@ -24,15 +24,22 @@ final class Stage {
         if video.isOpen, window == nil { open() }
         guard let window, let picture else { return }
         // On its way back it's as good as gone, so clicks go to what's behind it.
-        window.ignoresMouseEvents = !video.isOpen
+        // Left alone until then: once it's set, clear parts of the window catch clicks too.
+        if window.ignoresMouseEvents == video.isOpen { window.ignoresMouseEvents = !video.isOpen }
         picture.show(isOpen: video.isOpen, isLive: video.isLive)
     }
 
     private func open() {
         guard let layer = video.layer, let (home, full, panel) = places() else { return video.end() }
-        let frame = home.union(full)
+        let screen = NSScreen.screens.first { $0.frame.intersects(full) }?.visibleFrame ?? full
+        let room = screen.insetBy(dx: Theme.Size.margin, dy: Theme.Size.margin)
+        let shapes = Ratio.allCases.map { ($0, full.covered(by: $0, within: room)) }
+        let frame = shapes.reduce(home) { $0.union($1.1) }
         let inside = { (rect: NSRect) in rect.offsetBy(dx: -frame.minX, dy: -frame.minY) }
-        let picture = StageView(video: layer, size: frame.size, home: inside(home), full: inside(full))
+        let picture = StageView(
+            video: layer, size: frame.size, home: inside(home),
+            shapes: Dictionary(uniqueKeysWithValues: shapes.map { ($0, inside($1)) }), ratio: video.ratio)
+        picture.onResize = { [weak self] in self?.video.ratio = $0 }
         picture.onClick = { [weak self] in self?.video.close() }
         picture.onClosed = { [weak self] in self?.close() }
         let window = Overlay(at: frame)
@@ -79,11 +86,11 @@ final class Stage {
         return (home, full, nil)
     }
 
-    /// Escape closes it, whether the keyboard is with the panel or here.
+    /// Escape closes its dropdown, then it, whether the keyboard is with the panel or here.
     private func watchKeys() {
         keys = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard event.keyCode == 53, let self, video.isOpen else { return event }
-            video.close()
+            if picture?.closeDropdown() != true { video.close() }
             return nil
         }
     }

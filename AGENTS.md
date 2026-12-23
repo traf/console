@@ -119,7 +119,7 @@ Native, monochrome, quiet. If a detail stands out, it's probably wrong.
 | A card | `Tile` in a `CardGrid`; `CardTile` when it's a switch or opens something |
 | A list | `Row`s on a `RowCard`, split by `RowSeparator` |
 | A row that does something | `RowButton`; `SwitchRow` and `DropdownRow` are built on it |
-| A dropdown | `DropdownRow`, with an enum that's a `DropdownChoice`. Never `Picker` or `Menu` |
+| A dropdown | `DropdownRow`, or `dropdown(_:choice:isOpen:mark:)` on anything else, with an enum that's a `DropdownChoice`. Never `Picker` or `Menu` |
 | A switch | `CardSwitch`, or `miniSwitch()` for a picture of one |
 | Any other button | `ActionButton`, `IconButton`, or a `Button` with `Press` |
 | An icon | `Icon` with `square(_:)` |

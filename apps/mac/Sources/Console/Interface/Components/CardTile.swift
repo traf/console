@@ -18,8 +18,10 @@ struct CardTile: View {
                 if !card.opens {
                     CardSwitch(card: card, toggle: toggle)
                 } else {
-                    Icon.expandSimple.square(Theme.Size.glyph)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: Theme.Space.cluster) {
+                        if let video = card.video { RatioDropdown(video: video) }
+                        Icon.expandSimple.square(Theme.Size.glyph).foregroundStyle(.secondary)
+                    }
                 }
             }
             .overlay(Sheen(position: sheen).clipShape(Theme.Shape.inset))
@@ -51,6 +53,11 @@ struct CardTile: View {
         .accessibilityValue(card.isOn ? "On" : "Off")
         .accessibilityHint(card.detail)
         .accessibilityAddTraits(.isToggle)
+        .accessibilityActions {
+            if let video = card.video {
+                ForEach(Ratio.allCases, id: \.self) { ratio in Button(ratio.name) { video.ratio = ratio } }
+            }
+        }
     }
 
     private func toggle() {

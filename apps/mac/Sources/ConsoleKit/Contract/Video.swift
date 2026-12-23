@@ -11,12 +11,20 @@ public final class Video {
     public private(set) var isOpen = false
     /// There's a picture to show. Cameras take a moment to start.
     public private(set) var isLive = false
+    /// Kept for next time.
+    public var ratio: Ratio { didSet { defaults.set(ratio.rawValue, forKey: Self.ratioKey) } }
+    @ObservationIgnored private let defaults: UserDefaults
+    private static let ratioKey = "video.ratio"
     /// Where its card is on the panel.
     @ObservationIgnored public weak var card: NSView?
     /// It's out of sight, so its session can stop.
     @ObservationIgnored private let ended: @MainActor (AVCaptureSession) -> Void
 
-    public init(ended: @escaping @MainActor (AVCaptureSession) -> Void) { self.ended = ended }
+    public init(defaults: UserDefaults = .standard, ended: @escaping @MainActor (AVCaptureSession) -> Void) {
+        self.defaults = defaults
+        self.ended = ended
+        ratio = defaults.string(forKey: Self.ratioKey).flatMap(Ratio.init) ?? .auto
+    }
 
     /// Gives back the session to fill. Each time it's a new one, with the picture connected before the camera starts:
     /// connecting it to one that's starting, or was used before, makes macOS refuse to run it.
