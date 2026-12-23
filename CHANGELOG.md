@@ -4,7 +4,7 @@
 
 ## 1.1.0
 
-- Fixed a security hole where a booby-trapped project could run commands on your Mac
+- Fixed a security issue when looking for build files in projects
 - Changed updates to check themselves once more before installing
 
 ## 1.0.0
