@@ -26,14 +26,20 @@
 <tr>
 <td width="300" valign="top" nowrap><br><img src="docs/icons/stim.svg" width="24" height="24" alt=""><br><br><b>Stim</b><br>Keep your display awake<br><br></td>
 <td width="300" valign="top" nowrap><br><img src="docs/icons/stim-plus.svg" width="24" height="24" alt=""><br><br><b>Stim+</b><br>Awake with lid closed<br><br></td>
-<td width="300" valign="top" nowrap><br><img src="docs/icons/desktop.svg" width="24" height="24" alt=""><br><br><b>Desktop</b><br>Hide icons and widgets<br><br></td>
-<td width="300" valign="top" nowrap><br><img src="docs/icons/protection-override.svg" width="24" height="24" alt=""><br><br><b>Protection Override</b><br>Hide its Live Activity<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/hide-dock.svg" width="24" height="24" alt=""><br><br><b>Hide Dock</b><br>Hover edge to show<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/hide-menu-bar.svg" width="24" height="24" alt=""><br><br><b>Hide menu bar</b><br>Move cursor up to show<br><br></td>
 </tr>
 </tbody>
 <tbody>
 <tr>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/hide-desktop-items.svg" width="24" height="24" alt=""><br><br><b>Hide desktop items</b><br>Icons and widgets<br><br></td>
+<td width="300" valign="top" nowrap><br><img src="docs/icons/hide-override-icon.svg" width="24" height="24" alt=""><br><br><b>Hide override icon</b><br>For Protection Override<br><br></td>
 <td width="300" valign="top" nowrap><br><img src="docs/icons/memory.svg" width="24" height="24" alt=""><br><br><b>Memory</b><br>Quit the biggest apps<br><br></td>
 <td width="300" valign="top" nowrap><br><img src="docs/icons/cpu.svg" width="24" height="24" alt=""><br><br><b>CPU</b><br>See how busy it is<br><br></td>
+</tr>
+</tbody>
+<tbody>
+<tr>
 <td width="300" valign="top" nowrap><br><img src="docs/icons/disk.svg" width="24" height="24" alt=""><br><br><b>Disk</b><br>See your free space<br><br></td>
 <td width="300" valign="top" nowrap><br><img src="docs/icons/junk.svg" width="24" height="24" alt=""><br><br><b>Junk</b><br>Clear caches and builds<br><br></td>
 </tr>

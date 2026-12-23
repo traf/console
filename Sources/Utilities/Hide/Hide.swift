@@ -1,14 +1,14 @@
 import ConsoleKit
 
-/// Hides parts of macOS that can't be hidden in System Settings. Each is an `Element` with one card; all of them
-/// are lasting preferences, kept across quits and restored when switched off.
+/// Hides parts of macOS that are hard or impossible to hide in System Settings. Each is an `Element` with one card;
+/// all of them are lasting preferences, kept across quits and restored when switched off.
 @MainActor
 public final class Hide: Utility {
     /// Every hideable element this macOS has, in card order.
     private let elements: [any Element] = {
         // macOS shows the indicator only since 27.3.
-        guard #available(macOS 27.3, *) else { return [Tweak.desktop] }
-        return [Tweak.desktop, ProtectionOverride()]
+        guard #available(macOS 27.3, *) else { return [Autohide.dock, Autohide.menuBar, Tweak.desktop] }
+        return [Autohide.dock, Autohide.menuBar, Tweak.desktop, ProtectionOverride()]
     }()
 
     public init() {}

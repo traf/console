@@ -27,7 +27,7 @@ def features():
         group = []
         for file in sorted((ROOT / "Sources/Utilities" / utility).rglob("*.swift")):
             code = file.read_text()
-            for before, title in re.findall(r'\b(?:[cC]ard|Meter|Tweak)\(([^()"]*(?:"[^"]*",[^()"]*)?)title: "([^"]+)"', code):
+            for before, title in re.findall(r'\b(?:[cC]ard|Meter|Tweak|Autohide)\(([^()"]*(?:"[^"]*",[^()"]*)?)title: "([^"]+)"', code):
                 icon = re.search(r"\.(\w+),\s*$", before) if "glyph:" not in before else None
                 icon = icon or re.search(r"\.icon\(\.(\w+)\)", code)
                 group.append((title, icon[1] if icon else sys.exit(f"readme: no icon found for {title}")))

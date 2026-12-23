@@ -153,8 +153,8 @@ extension ProtectionOverride {
 
     var card: Card {
         control.card(
-            glyph: Self.symbol, title: "Protection Override",
-            detail: Hidden.detail("from menu bar"))
+            glyph: Self.symbol, title: "Hide override icon",
+            detail: "Protection Override")
     }
 
     var notices: [Notice] { control.notices }

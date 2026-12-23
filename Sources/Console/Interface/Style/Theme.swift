@@ -167,6 +167,8 @@ enum Theme {
 
     enum Motion {
         static let toggle = Animation.spring(response: 0.28, dampingFraction: 0.8)
+        /// Long enough to see a switch move before the panel closes.
+        static let settle = Duration.milliseconds(280)
         static let press = Animation.easeOut(duration: 0.12)
         /// Anything answering the pointer arriving or leaving: cards, rows, buttons. One speed app-wide.
         static let hover = Animation.easeOut(duration: 0.08)

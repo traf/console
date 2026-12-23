@@ -13,6 +13,8 @@ struct SettingsPage: View {
             RowCard {
                 SwitchRow(card: login.card)
                 RowSeparator(icons: false)
+                SwitchRow(card: updater.card)
+                RowSeparator(icons: false)
                 LinkRow(title: "Console v\(updater.version)", url: updater.changes)
                 RowSeparator(icons: false)
                 QuitRow()

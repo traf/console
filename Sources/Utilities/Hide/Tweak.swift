@@ -11,8 +11,7 @@ final class Tweak: Element {
     private let id: String
     private let icon: Icon
     private let title: String
-    /// What it hides, as a short plural ("Icons & widgets"); the card turns it into its detail.
-    private let hides: String
+    private let detail: String
     private let settings: [Setting]
     /// Processes that only read these settings at launch, restarted after a change (macOS relaunches them).
     private let restart: [String]
@@ -23,17 +22,17 @@ final class Tweak: Element {
             await Task.detached { settings.allSatisfy { $0.read() == $0.value.printed } }.value
         })
 
-    init(id: String, icon: Icon, title: String, hides: String, settings: [Setting], restart: [String] = []) {
+    init(id: String, icon: Icon, title: String, detail: String, settings: [Setting], restart: [String] = []) {
         self.id = id
         self.icon = icon
         self.title = title
-        self.hides = hides
+        self.detail = detail
         self.settings = settings
         self.restart = restart
     }
 
     var card: Card {
-        control.card(glyph: .icon(icon), title: title, detail: Hidden.detail(hides))
+        control.card(glyph: .icon(icon), title: title, detail: detail)
     }
 
     var notices: [Notice] { control.notices }
@@ -80,7 +79,7 @@ extension Tweak {
     /// Desktop icons and widgets, for a clean desktop on screen shares and recordings.
     static var desktop: Tweak {
         Tweak(
-            id: "desktop", icon: .wallpaper, title: "Desktop", hides: "Icons & widgets",
+            id: "desktop", icon: .wallpaper, title: "Hide desktop items", detail: "Icons & widgets",
             settings: [
                 Setting(domain: "com.apple.finder", key: "CreateDesktop", value: .bool(false)),
                 Setting(domain: "com.apple.WindowManager", key: "StandardHideWidgets", value: .bool(true)),

@@ -34,7 +34,7 @@ Sources/
     Support/          Icon, Glyph, Bytes, Command, Problem, Log
   Utilities/          One folder per feature
     Stim/             "Power": Utility (the feature), Helper (root daemon), Support (shared XPC)
-    Hide/             "Interface": tweaks, and ProtectionOverride
+    Hide/             "Interface": tweaks, autohiding, and ProtectionOverride
     Activity/         Memory, CPU, quitting apps
     Storage/          Disk space, and what can be cleared
 Resources/            App icon, fonts, Info.plist
@@ -59,7 +59,7 @@ Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities n
 
 **A card, reading or list:** add it where the utility builds `cards`, `meters` or `rankings`. Then follow **Keeping the README in sync**.
 
-**A hidden setting** (`defaults write` and `killall`): add a static `Tweak` in `Hide/Tweak.swift`, and list it in `Hide.elements`. Saving and restoring the original is built in.
+**A hidden setting** (`defaults write` and `killall`): add a static `Tweak` in `Hide/Tweak.swift`, and list it in `Hide.elements`. Saving and restoring the original is built in. For what macOS can already autohide, add a static `Autohide` instead.
 
 **A feature:**
 1. Make `Sources/Utilities/<Name>/` with a public `@MainActor @Observable` class conforming to `Utility`
@@ -105,7 +105,7 @@ Short, casual, sentence case, no full stop on labels. Say what it does for the u
 | --- | --- |
 | Display stays awake | Prevents display sleep assertion |
 | Stim+ didn't answer | XPC connection timed out |
-| Hide icons & widgets | Desktop icon visibility |
+| Hide desktop items | Desktop |
 
 ## Commits
 
@@ -115,8 +115,8 @@ One short sentence saying what changed. One change per pull request.
 
 When users would notice a change, add one bullet under **Unreleased** in `CHANGELOG.md`. It becomes the release notes. Every release bumps the middle number (1.1.0, then 1.2.0), never the last. So:
 
-- Start with **Added**, **Changed**, **Fixed** or **Removed**
-- One short line, for users, no full stop: `- Fixed the icon coming back after sleep`
+- Start with **Added**, **Improved**, **Changed**, **Fixed** or **Removed**
+- One short line, for users, no full stop: `- Added switch to toggle menu bar visibility`
 - Skip refactors, docs and tests. Merge bullets about the same thing
 
 ## Keeping the README in sync
@@ -130,6 +130,6 @@ Every card and reading on the panel has a card in the README. Adding, renaming o
 
 ## Releasing
 
-Maintainers only: `scripts/release.sh` ships what's under Unreleased; `--dry-run` shows it first. Setup is at the top of the script. Installed copies update themselves once nothing is running. `Updater` depends on the `Console.zip` name and the `v` tag prefix.
+Maintainers only: `scripts/release.sh` ships what's under Unreleased; `--dry-run` shows it first. Setup is at the top of the script. Installed copies update themselves once nothing is running, unless the user turned automatic updates off. `Updater` depends on the `Console.zip` name and the `v` tag prefix.
 
 Changed `Updater`, or how Console quits? Before releasing, install a build signed with the release certificate and a version below the live one, and watch it update itself. A broken updater can't fix itself: everyone on it has to download Console again.

@@ -63,6 +63,16 @@ struct SwitchTests {
         #expect(mac.log == ["on", "resume"])
     }
 
+    @Test func startsOnUntilSwitchedOff() async {
+        defer { cleanUp() }
+        let make = { Switch(id: id, startsOn: true, turnOn: {}, turnOff: {}) }
+        let first = make()
+        #expect(first.isOn)
+        await toggle(first)
+        #expect(!first.isOn)
+        #expect(!make().isOn)
+    }
+
     @Test func staysOffAcrossRestarts() async {
         defer { cleanUp() }
         let first = launch()

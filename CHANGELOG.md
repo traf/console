@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added switches to toggle menu bar and Dock visibility
+- Added automatic update switch in settings
+- Improved clarity of copy throughout the app
+
 ## 1.1.0
 
 - Fixed a security issue when looking for build files in projects

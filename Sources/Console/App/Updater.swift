@@ -5,8 +5,8 @@ import Security
 
 /// Keeps Console current from its GitHub releases. It checks the latest release at launch, every few hours and
 /// when the panel opens (at most every five minutes). A newer version downloads and is checked quietly: it has to be
-/// Console, signed by the same team. Then it installs by itself while Console is idle; until then the header shows
-/// "Update available", which installs it now. With the download done, that only takes a moment: utilities let go of
+/// Console, signed by the same team. Then it installs by itself while Console is idle, unless automatic updates
+/// are off; until then the header shows "Update available", which installs it now. With the download done, that only takes a moment: utilities let go of
 /// what they hold, Console quits, and a small helper swaps the app in place and reopens it where it left off. Builds
 /// that can't replace themselves (`.build`, a mounted disk image, a read-only copy) never offer it.
 /// Releases are tagged `v<version>`.
@@ -41,6 +41,13 @@ final class Updater {
         let quit: @MainActor () async -> Bool
     }
 
+    /// Installing by itself. Off, a new version still downloads and the header offers it.
+    @ObservationIgnored private let automatic = Switch(id: "updates", startsOn: true, turnOn: {}, turnOff: {})
+
+    var card: Card {
+        automatic.card(glyph: .icon(.package), title: "Automatic updates", detail: "Install when nothing’s running")
+    }
+
     @ObservationIgnored private let host: Host
     @ObservationIgnored private var isPanelOpen = false
 
@@ -68,7 +75,7 @@ final class Updater {
     }
 
     private func updateIfIdle() {
-        guard !isPanelOpen, host.isIdle() else { return }
+        guard automatic.isOn, !isPanelOpen, host.isIdle() else { return }
         update()
     }
 

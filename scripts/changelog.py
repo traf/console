@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """CHANGELOG.md decides each release. Every change is one short bullet under Unreleased, starting with Added,
-Changed, Fixed or Removed.
+Improved, Changed, Fixed or Removed.
 
   scripts/changelog.py            check the format
   scripts/changelog.py next       the version Unreleased becomes: always the middle number, 1.1.0 then 1.2.0
@@ -20,8 +20,8 @@ if not sections or sections[0][0] != "Unreleased":
 problems = []
 for version, body in sections:
     for line in filter(None, map(str.strip, body.splitlines())):
-        if not re.match(r"- (Added|Changed|Fixed|Removed) ", line):
-            problems.append(f"Start with Added, Changed, Fixed or Removed: {line}")
+        if not re.match(r"- (Added|Improved|Changed|Fixed|Removed) ", line):
+            problems.append(f"Start with Added, Improved, Changed, Fixed or Removed: {line}")
         elif len(line) > LONGEST:
             problems.append(f"Keep it under {LONGEST} characters: {line}")
         elif line.endswith("."):

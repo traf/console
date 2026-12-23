@@ -35,6 +35,16 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **Each new icon ignores the setting** until it changes, so Console allows it, then disallows it. macOS makes a new one when an app starts using the permission again, and when MenuBarAgent restarts
 - **The icon has no window to look for.** `IconWatcher` follows the one log line that announces it. This needs an admin account
 
+## Menu bar
+
+- **Hide it the way System Settings does,** in three steps: save `_HIHideMenuBar`, call the window server, post `AppleInterfaceMenuBarHidingChangedNotification`. The desktop's menu bar follows the preference, so the window server alone changes nothing you can see. No permission needed
+- **It stays out while a menu bar panel is open,** so Console closes its own after hiding it
+- **Full screen is a separate setting,** `AppleMenuBarVisibleInFullscreen`. Console leaves it alone
+
+## Dock
+
+- **Ask the Dock, not `defaults`.** `CoreDockSetAutoHideEnabled` is what System Settings calls. It moves right away, where `defaults` needs the Dock restarted. No permission needed
+
 ## Storage
 
 - **List what's safe, never what isn't.** Apps keep models, browsers and whole environments in `~/Library/Caches`. A cache counts only when it's named after an installed app that isn't running
