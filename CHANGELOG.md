@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed the page jumping to the top when opening settings
+
 ## 1.4.0
 
 - Added switch to hide app menus until you hover the menu bar
