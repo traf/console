@@ -24,6 +24,7 @@ struct Root: View {
     @State private var sideHeight: CGFloat = 0
     @State private var sideScroll = ScrollPosition(edge: .top)
     @State private var sections: Sections
+    @State private var peeking = Peeking()
 
     init(utilities: [any Utility], login: Login, updater: Updater, guide: Guide, hotkey: Hotkey) {
         self.utilities = utilities
@@ -60,18 +61,24 @@ struct Root: View {
             }
             .padding(Theme.Space.edge)
         }
+        .environment(peeking)
         .frame(height: panelHeight)
         .panelFrame(padded: false)
         .onAppear {
             // The panel and the permission guide take turns; either would cover the other.
             guide.close()
             guide.closePanel = { dismiss() }
+            peeking.find = { [utilities] id in
+                let entries = utilities.flatMap(\.rankings).flatMap(\.entries)
+                return entries.lazy.flatMap { [$0] + ($0.items?.entries ?? []) }.first { $0.id == id }
+            }
             Task { await login.refresh() }
             updater.panelDidOpen()
             utilities.forEach { $0.panelDidOpen() }
         }
         .onDisappear {
             guide.closePanel = nil
+            peeking.end()
             updater.panelDidClose()
             utilities.forEach { $0.panelDidClose() }
         }
@@ -104,6 +111,7 @@ struct Root: View {
     }
 
     private func open(_ next: Page) {
+        peeking.close()
         if next != .home {
             side = next
             sideScroll.scrollTo(edge: .top)
@@ -122,9 +130,11 @@ extension View {
     /// The panel's own frame: width, padding, the blurred desktop under its darkest glass, and corner. Shared by
     /// every floating panel. Pass `padded: false` when the content places its own padding, as the scroll view
     /// running edge to edge does.
-    func panelFrame(padded: Bool = true, in shape: some InsettableShape = Theme.Shape.panel) -> some View {
+    func panelFrame(
+        padded: Bool = true, width: CGFloat = Theme.Size.panel, in shape: some InsettableShape = Theme.Shape.panel
+    ) -> some View {
         padding(padded ? Theme.Space.edge : 0)
-            .frame(width: Theme.Size.panel, alignment: .topLeading)
+            .frame(width: width, alignment: .topLeading)
             .glass(Theme.Palette.panel, in: shape)
             .background(Backdrop())
             .clipShape(shape)

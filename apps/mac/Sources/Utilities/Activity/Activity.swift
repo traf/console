@@ -2,8 +2,8 @@ import AppKit
 import ConsoleKit
 import Observation
 
-/// What the Mac is busy with: memory and CPU at a glance, and which apps hold the most memory. Read-only,
-/// and it reads only while the panel is open.
+/// What the Mac is busy with: memory and CPU at a glance, which apps hold the most memory, and which projects have a port
+/// open. It reads only while the panel is open.
 @MainActor
 @Observable
 public final class Activity: Utility {
@@ -13,6 +13,7 @@ public final class Activity: Utility {
     /// Nil until two readings after the panel opens, so the first number isn't an average since it last closed.
     private var load: Double?
     private var apps: [AppMemory.Group] = []
+    private let ports = Ports()
     @ObservationIgnored private var ticks = System.Ticks.now()
     @ObservationIgnored private var refresh: Task<Void, Never>?
     @ObservationIgnored private var icons: [String: NSImage] = [:]
@@ -48,11 +49,16 @@ public final class Activity: Utility {
                         action: quittable.contains(app.id)
                             ? Action(Self.isSimulator(app) ? "Shut down" : "Quit") { [self] in quit(app) } : nil,
                         isBusy: quitting.contains(app.id))
-                })
+                }),
+            ports.ranking,
         ]
     }
 
+    public var notices: [Notice] { ports.notices }
+    public var isIdle: Bool { ports.isIdle }
+
     public func panelDidOpen() {
+        ports.panelDidOpen()
         refresh?.cancel()
         load = nil
         ticks = System.Ticks.now()
@@ -67,6 +73,7 @@ public final class Activity: Utility {
     }
 
     public func panelDidClose() {
+        ports.panelDidClose()
         refresh?.cancel()
         refresh = nil
     }
@@ -109,19 +116,14 @@ public final class Activity: Utility {
     }
 
     /// The app's own icon. Simulators take the icon of the app that hosts them (Simulator, or DeviceHub from
-    /// Xcode 27), and bundles without artwork, such as command-line tools, get the executable icon.
+    /// Xcode 27).
     private func icon(for path: String) -> NSImage {
         if let icon = icons[path] { return icon }
-        let icon: NSImage
-        if path == AppMemory.simulators {
-            icon =
-                Self.simulatorHost.map { NSWorkspace.shared.icon(forFile: $0.path) }
+        let icon =
+            path == AppMemory.simulators
+            ? Self.simulatorHost.map { NSWorkspace.shared.icon(forFile: $0.path) }
                 ?? NSWorkspace.shared.icon(for: .application)
-        } else if Self.hasArtwork(path) {
-            icon = NSWorkspace.shared.icon(forFile: path)
-        } else {
-            icon = NSWorkspace.shared.icon(for: .unixExecutable)
-        }
+            : AppBundle.icon(path)
         icons[path] = icon
         return icon
     }
@@ -129,17 +131,7 @@ public final class Activity: Utility {
     private static let simulatorHost = ["com.apple.iphonesimulator", "com.apple.dt.Devices"].lazy
         .compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
 
-    private static func hasArtwork(_ path: String) -> Bool {
-        let info = Bundle(path: path)?.infoDictionary
-        return info?["CFBundleIconFile"] != nil || info?["CFBundleIconName"] != nil
-    }
-
-    /// The name the app gives itself, so a bundle on disk called claude.app reads as Claude Code.
     private static func displayName(_ path: String) -> String {
-        if path == AppMemory.simulators { return "Simulators" }
-        let info = Bundle(path: path)?.localizedInfoDictionary ?? Bundle(path: path)?.infoDictionary
-        if let name = (info?["CFBundleDisplayName"] ?? info?["CFBundleName"]) as? String, !name.isEmpty { return name }
-        let name = FileManager.default.displayName(atPath: path)
-        return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
+        path == AppMemory.simulators ? "Simulators" : AppBundle.name(path)
     }
 }

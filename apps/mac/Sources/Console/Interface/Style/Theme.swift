@@ -43,6 +43,9 @@ enum Theme {
         static let row: CGFloat = 32
         static let glyph: CGFloat = 16
         static let mark: CGFloat = 12
+        /// The page beside the panel, and how small it's drawn: a desktop window 1280 wide.
+        static let peek = CGSize(width: 640, height: 400)
+        static let peekZoom: CGFloat = 0.5
         /// An info popover's text.
         static let info: CGFloat = 220
         /// Header row, its badge and icon buttons.
@@ -227,6 +230,14 @@ enum Theme {
         static let trail = Spring(duration: 0.36, bounce: 0.2)
         /// Shares of the way per second at which its corners are roundest.
         static let swellSpeed: CGFloat = 6
+        /// The window beside the panel leaving, quicker than it came, and how small it starts and ends.
+        static let leave = Spring(duration: 0.18)
+        static let peekScale: CGFloat = 0.97
+        /// How far along it's solid, so it never lingers half see-through.
+        static let peekSolid: CGFloat = 0.5
+        /// How long a list ignores clicks once a row has folded away: the next one has moved under the pointer, and a
+        /// second click isn't meant for it.
+        static let settling = Duration.milliseconds(480)
         /// A dropdown springing open, and how small it starts.
         static let dropdown = Animation.spring(reach)
         static let dropdownScale: CGFloat = 0.8

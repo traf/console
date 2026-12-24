@@ -1,4 +1,5 @@
 import AppKit
+import ConsoleKit
 
 /// Frees an app's memory the way the user would: apps are asked to quit, so they can save or ask about unsaved
 /// work, and booted simulators are shut down through `simctl`. Nothing is force quit.
@@ -14,7 +15,7 @@ enum Quit {
             // Not a regular app (a command-line tool shipped in a bundle): ask its own processes to end. Only those
             // still running from inside it: the reading is seconds old, a number may belong to something else by
             // now, and what it started (git, a shell, a macOS helper) isn't its to end.
-            for pid in usage.pids where AppMemory.executable(of: pid)?.hasPrefix(usage.path + "/") == true {
+            for pid in usage.pids where Processes.executable(of: pid)?.hasPrefix(usage.path + "/") == true {
                 kill(pid, SIGTERM)
             }
         } else {

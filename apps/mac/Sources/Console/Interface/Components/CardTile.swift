@@ -27,7 +27,7 @@ struct CardTile: View {
             .overlay(Sheen(position: sheen).clipShape(Theme.Shape.inset))
         }
         .buttonStyle(Press())
-        .background { if let video = card.video { CardPlace(video: video) } }
+        .background { if let video = card.video { Place { video.card = $0 } } }
         .disabled(card.isBusy)
         .contextMenu {
             ForEach(card.options.indices, id: \.self) { index in

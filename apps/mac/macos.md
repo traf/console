@@ -48,6 +48,13 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **Each new icon ignores the setting** until it changes, so Console allows it, then disallows it. macOS makes a new one when an app starts using the permission again, and when MenuBarAgent restarts
 - **The icon has no window to look for.** `IconWatcher` follows the one log line that announces it. This needs an admin account
 
+## Ports
+
+- **A process can write over its own arguments and environment,** as Next.js and npm do to show a title. So `Server` asks what's around it too
+- **macOS restarts its own services.** Anything in `launchctl list`, or started by it, comes straight back, so there's no Stop
+- **Looking at a page connects to its server.** `Running.peeks` finds Console's own connections, through the web process it answers for, so an unused server stays unused
+- **A page to look at stays out of the way.** `PeekPage` keeps nothing, takes no clicks, and is turned down for the camera, which Console itself may use. The window never takes the keyboard, or the panel would close
+
 ## Menu bar
 
 - **Hide it the way System Settings does,** in three steps: save `_HIHideMenuBar`, call the window server, post `AppleInterfaceMenuBarHidingChangedNotification`. The desktop's menu bar follows the preference, so the window server alone changes nothing you can see. No permission needed

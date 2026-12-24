@@ -24,6 +24,10 @@ struct HomePage: View {
                     }
             }
         }
+        // A row folding away takes its card and the sections below along, in step with the panel.
+        .animation(
+            Theme.Motion.page, value: utilities.flatMap(\.rankings).filter(\.isWhole).map { $0.entries.map(\.id) }
+        )
         .dropdowns()
         .sensoryFeedback(.alignment, trigger: sections.names)
         // The panel can close with the button still down.

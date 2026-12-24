@@ -33,20 +33,21 @@ apps/
       Console/            The app
         App/              Entry point, updates, open at login, keyboard shortcut, AppleScript
         Guide/            Points at the switch to turn on in System Settings
+        Peek/             The page behind a row, in a small window beside the panel
         Stage/            Live video growing from its card to the whole panel, and back
         Interface/        Panel, header, menu bar icon, the order of sections
           Pages/          Home, settings, a row's items
           Components/     Every reusable view
           Style/          Theme (all design tokens), backdrop, press and fade
       ConsoleKit/         What the app and features share
-        Contract/         Utility, Card, Video, Meter, Ranking, Notice, Status, Action
+        Contract/         Utility, Card, Video, Meter, Ranking, Peek, Notice, Status, Action
         Permissions/      Switch, Permission, PermissionRequest, Registration
         Support/          Icon, Glyph, Bytes, Command, Problem, Log, Overlay, PrivateCall
       Utilities/          One folder per feature
         Stim/             "Power": Utility (the feature), Helper (root daemon), Support (shared XPC)
         Tools/            The mirror and the flashlight
         Hide/             "Interface": tweaks, autohiding, and ProtectionOverride
-        Activity/         Memory, CPU, quitting apps
+        Activity/         Memory, CPU, quitting apps, open ports and stopping dev servers
         Storage/          Disk space, and what can be cleared
     Resources/            App icon, accent color, fonts, Info.plist, the AppleScript dictionary
     Tests/                What breaks quietly
@@ -76,6 +77,8 @@ Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities n
 **A card, reading or list:** add it where the utility builds `cards`, `meters` or `rankings`. Then follow **Keeping the README in sync**. Added, renamed or removed a card? Run `scripts/raycast.py` to give Raycast the same list.
 
 **Live video:** give the card a `Video`, and `Stage` opens it. Only the utility touches the camera.
+
+**A page to look at:** give the row a `Peek`, and `Peeking` shows it beside the panel. Only pages this Mac serves, and only on a click.
 
 **A hidden setting** (`defaults write` and `killall`): add a static `Tweak` in `Hide/Tweak.swift`, and list it in `Hide.elements`. Saving and restoring the original is built in. For what macOS can already autohide, add a static `Autohide` instead.
 
@@ -119,9 +122,11 @@ Native, monochrome, quiet. If a detail stands out, it's probably wrong.
 | A section of any page | `PanelSection` |
 | A card | `Tile` in a `CardGrid`; `CardTile` when it's a switch or opens something |
 | A list | `Row`s on a `RowCard`, split by `RowSeparator` |
+| A list of everything there is, not the top few | `Ranking` without a `length`, so a row that's gone folds away |
 | A row that does something | `RowButton`; `SwitchRow` and `DropdownRow` are built on it |
 | A dropdown | `DropdownRow`, or `dropdown(_:choice:isOpen:mark:)` on anything else, with an enum that's a `DropdownChoice`. Never `Picker` or `Menu` |
 | A switch | `CardSwitch`, or `miniSwitch()` for a picture of one |
+| A row's action that may ask first | `AskingButton` |
 | Any other button | `ActionButton`, `IconButton`, or a `Button` with `Press` |
 | An icon | `Icon` with `square(_:)` |
 | A window over everything | `Overlay` |
@@ -131,7 +136,7 @@ Native, monochrome, quiet. If a detail stands out, it's probably wrong.
 - **Corners** come from `Theme.Shape`. The panel's 16 matches macOS's own window shape; don't change it
 - **Nothing jumps.** Same size while loading, busy, on and off. Lists reserve their rows
 - **Motion:** hover uses `Motion.hover`. Text that changes uses `.textTransition(value)`
-- **Lists** go largest first. A row's action replaces its value on hover; what can't be undone takes a second click
+- **Lists** go largest first. A row's action replaces its value on hover, with a quiet button beside it when there's a page to look at first; what can't be undone takes a second click
 - **Type** is Geist, and Geist Mono for labels and live numbers. Set weight in `Theme.Typeface`; `.weight()` does nothing on these fonts
 
 ## Copy

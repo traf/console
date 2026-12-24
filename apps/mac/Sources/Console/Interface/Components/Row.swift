@@ -30,7 +30,7 @@ struct Row<Control: View>: View {
                 }
             }
             .lineLimit(1)
-            Spacer(minLength: Theme.Space.compact)
+            .frame(maxWidth: .infinity, alignment: .leading)
             control
         }
         .frame(minHeight: Theme.Size.row)

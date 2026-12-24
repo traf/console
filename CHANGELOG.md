@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added open ports to Activity, with a peek at each page & a button to stop dev servers
 - Fixed the page jumping to the top when opening settings
 
 ## 1.4.0

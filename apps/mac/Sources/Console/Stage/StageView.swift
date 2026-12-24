@@ -28,7 +28,7 @@ final class StageView: NSView {
     private let video: AVCaptureVideoPreviewLayer
     private let frost = NSVisualEffectView()
     private let controls: StageControls.State
-    private let buttons: StageControlsView
+    private let buttons: FloatingHost<StageControls>
 
     /// `home` and `shapes` are places in a view of `size`.
     init(video: AVCaptureVideoPreviewLayer, size: CGSize, home: CGRect, shapes: [Ratio: CGRect], ratio: Ratio) {
@@ -39,7 +39,7 @@ final class StageView: NSView {
         morph = Morph(
             home: home, full: before, isStill: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         controls = StageControls.State(ratio: ratio)
-        buttons = StageControlsView(rootView: StageControls(state: controls))
+        buttons = FloatingHost(rootView: StageControls(state: controls))
         // It's given its size, and never asks for one.
         buttons.sizingOptions = []
         super.init(frame: CGRect(origin: .zero, size: size))

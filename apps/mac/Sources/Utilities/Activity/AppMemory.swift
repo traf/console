@@ -1,5 +1,4 @@
 import ConsoleKit
-import Darwin
 import Foundation
 
 /// Memory per app, the way Activity Monitor attributes it: every process counts toward the app responsible for
@@ -31,13 +30,9 @@ enum AppMemory {
 
     /// Apps by memory, largest first. Processes outside an app (system daemons, other users) are left out.
     static func sample() -> [Usage] {
-        var pids = [pid_t](repeating: 0, count: Int(proc_listallpids(nil, 0)) + 64)
-        let found = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size)))
         var totals: [String: (bytes: UInt64, pids: [pid_t])] = [:]
-        for pid in pids.prefix(max(found, 0)) where pid > 0 {
-            guard let bytes = footprint(of: pid), let app = simulator(pid) ?? appPath(of: responsible(for: pid)) else {
-                continue
-            }
+        for pid in Processes.all() {
+            guard let bytes = Processes.memory(of: pid), let app = simulator(pid) ?? app(of: pid) else { continue }
             totals[app, default: (0, [])].bytes += bytes
             totals[app, default: (0, [])].pids.append(pid)
         }
@@ -46,48 +41,15 @@ enum AppMemory {
         }
     }
 
-    /// The process's memory footprint, the number Activity Monitor shows as Memory.
-    private static func footprint(of pid: pid_t) -> UInt64? {
-        var info = rusage_info_v4()
-        let result = withUnsafeMutablePointer(to: &info) {
-            $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(pid, RUSAGE_INFO_V4, $0) }
-        }
-        return result == 0 ? info.ri_phys_footprint : nil
+    private static func app(of pid: pid_t) -> String? {
+        Processes.executable(of: Processes.responsible(for: pid)).flatMap(Processes.app)
     }
 
-    /// The outermost app bundle the process runs from, so a helper inside Chrome.app counts as Chrome.
-    private static func appPath(of pid: pid_t) -> String? {
-        guard let components = executable(of: pid)?.split(separator: "/", omittingEmptySubsequences: false) else {
-            return nil
-        }
-        guard let end = components.firstIndex(where: { $0.hasSuffix(".app") }) else { return nil }
-        return components[...end].joined(separator: "/")
-    }
-
-    static func executable(of pid: pid_t) -> String? {
-        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
-        guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
-        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
-    }
-
-    /// Booted simulators run as many processes from CoreSimulator's own folders, with no app around them and
-    /// whether or not a simulator window is open. Count them all under one row, keyed by `simulators`.
+    /// Booted simulators have no app around them, so they all count under one row, keyed by `simulators`.
     private static func simulator(_ pid: pid_t) -> String? {
-        guard let path = executable(of: pid), path.contains("/Library/Developer/CoreSimulator/") else { return nil }
-        return simulators
+        Processes.executable(of: pid).map(Processes.isSimulator) == true ? simulators : nil
     }
 
     /// The key of the simulators row. Not a path: there may be no simulator app at all.
     static let simulators = "simulators"
-
-    /// The process macOS holds responsible for `pid`: the app that launched a helper or XPC service. A private
-    /// libsystem call that Activity Monitor relies on; without it each process counts only as itself.
-    private static func responsible(for pid: pid_t) -> pid_t {
-        guard let lookup else { return pid }
-        let owner = lookup(pid)
-        return owner > 0 ? owner : pid
-    }
-
-    private typealias Lookup = @convention(c) (pid_t) -> pid_t
-    private static let lookup = PrivateCall.system("responsibility_get_pid_responsible_for_pid", as: Lookup.self)
 }
