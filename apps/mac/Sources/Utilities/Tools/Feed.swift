@@ -99,7 +99,7 @@ actor CameraFeed: Feed {
 /// stops listening right after.
 private final class FirstPicture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     /// Longer than any camera takes, in case one never says.
-    private static let patience = Duration.seconds(2)
+    private static let patience = DispatchTimeInterval.seconds(2)
     private let pictures: AsyncStream<Void>
     private let arrival: AsyncStream<Void>.Continuation
 
@@ -116,12 +116,9 @@ private final class FirstPicture: NSObject, AVCaptureVideoDataOutputSampleBuffer
     }
 
     func arrived() async {
-        let giveUp = Task { [arrival] in
-            try? await Task.sleep(for: Self.patience)
-            arrival.finish()
-        }
+        // A timer, since Swift 6.2 can't compile a task here. Finishing after the picture came does nothing.
+        DispatchQueue.global().asyncAfter(deadline: .now() + Self.patience) { [arrival] in arrival.finish() }
         for await _ in pictures { break }
-        giveUp.cancel()
     }
 
     func captureOutput(
