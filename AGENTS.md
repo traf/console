@@ -115,6 +115,7 @@ Native, monochrome, quiet. If a detail stands out, it's probably wrong.
 
 | For | Use |
 | --- | --- |
+| A page of the panel | `PageScroll`, so each keeps its own place |
 | A section of any page | `PanelSection` |
 | A card | `Tile` in a `CardGrid`; `CardTile` when it's a switch or opens something |
 | A list | `Row`s on a `RowCard`, split by `RowSeparator` |

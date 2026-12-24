@@ -22,7 +22,7 @@ struct Root: View {
     @State private var side = Page.settings
     @State private var homeHeight: CGFloat = 0
     @State private var sideHeight: CGFloat = 0
-    @State private var bottomFade = Theme.Space.edge
+    @State private var sideScroll = ScrollPosition(edge: .top)
     @State private var sections: Sections
 
     init(utilities: [any Utility], login: Login, updater: Updater, guide: Guide, hotkey: Hotkey) {
@@ -39,62 +39,20 @@ struct Root: View {
     private var pageHeight: CGFloat { page == .home ? homeHeight : sideHeight }
 
     var body: some View {
-        // The header floats over the scroll view with nothing behind it, like a native sheet's title bar. The
-        // pages start below it and, once scrolled, fade out as they pass under it: the scroll view is masked
-        // with a gradient across the header band (and across the bottom, taller while there's more to scroll to) instead of the system edge effect, which draws a visible band. Each page is
-        // measured on its own and the stack takes the showing page's height, so settings is as short as its
-        // content. Settings, or a row's items, pushes in from the trailing edge like a navigation stack page.
-        ScrollView {
-            ZStack(alignment: .top) {
+        // Each page is measured on its own and the panel takes the showing page's height, so settings is as short as
+        // its content. Settings, or a row's items, pushes in from the trailing edge like a navigation stack page.
+        ZStack(alignment: .top) {
+            PageScroll(
+                position: $sections.scroll, isShowing: page == .home, away: -Theme.Size.panel,
+                resize: { resize($homeHeight, to: $0) }, didScroll: sections.didScroll
+            ) {
                 HomePage(utilities: utilities, sections: sections)
                     .environment(\.openItems, OpenItems { open(.items($0)) })
-                    .padding([.horizontal, .bottom], Theme.Space.edge)
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.size.height
-                    } action: {
-                        resize($homeHeight, to: $0)
-                    }
-                    .offset(x: page == .home ? 0 : -Theme.Size.panel)
-                    .allowsHitTesting(page == .home)
-                    .environment(\.isPageShowing, page == .home)
-                sidePage
-                    .padding([.horizontal, .bottom], Theme.Space.edge)
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.size.height
-                    } action: {
-                        resize($sideHeight, to: $0)
-                    }
-                    .offset(x: page == .home ? Theme.Size.panel : 0)
-                    .allowsHitTesting(page != .home)
-                    .environment(\.isPageShowing, page != .home)
             }
-            .frame(height: pageHeight, alignment: .top)
-            .clipped()
-            .animation(Theme.Motion.page, value: page)
-            .environment(\.bottomFade, bottomFade)
-        }
-        .contentMargins(.top, Theme.Size.header, for: .scrollContent)
-        .scrollPosition($sections.scroll)
-        .onScrollGeometryChange(for: Sections.Reading.self) {
-            Sections.Reading(
-                offset: $0.contentOffset.y + $0.contentInsets.top,
-                // The container is already without the header's inset.
-                end: $0.contentSize.height - $0.containerSize.height,
-                height: $0.containerSize.height)
-        } action: { _, reading in
-            sections.didScroll(reading)
-            bottomFade = BottomFade.height(left: reading.end - reading.offset)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollIndicators(.never)
-        .scrollEdgeEffectHidden(true, for: .vertical)
-        .mask {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [.clear, Theme.Palette.mask], startPoint: .top, endPoint: .bottom)
-                    .frame(height: Theme.Size.header)
-                Theme.Palette.mask
-                BottomFade.gradient.frame(height: bottomFade)
-            }
+            PageScroll(
+                position: $sideScroll, isShowing: page != .home, away: Theme.Size.panel,
+                resize: { resize($sideHeight, to: $0) }
+            ) { sidePage }
         }
         .overlay(alignment: .top) {
             Header(title: title, isHome: page == .home, back: page == .home ? nil : { open(.home) }, updater: updater) {
@@ -146,7 +104,10 @@ struct Root: View {
     }
 
     private func open(_ next: Page) {
-        if next != .home { side = next }
+        if next != .home {
+            side = next
+            sideScroll.scrollTo(edge: .top)
+        }
         page = next
     }
 
