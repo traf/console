@@ -12,11 +12,6 @@ private struct DropdownKey: PreferenceKey {
     static func reduce(value: inout Dropdown?, nextValue: () -> Dropdown?) { value = value ?? nextValue() }
 }
 
-extension EnvironmentValues {
-    /// False once the page has slid away. It's still there, so what's open on it closes by itself.
-    @Entry var isPageShowing = true
-}
-
 extension View {
     /// Hands this one's list, while it's open, up to the page that shows it.
     func dropdown(_ list: DropdownList?) -> some View {

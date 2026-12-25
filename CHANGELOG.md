@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Improved memory use: readings out of sight no longer animate
+- Improved the slide back from settings & memory use
 
 ## 1.5.0
 

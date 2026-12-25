@@ -8,7 +8,7 @@ struct ShortcutRow: View {
     let hotkey: Hotkey
     @State private var isRecording = false
     @State private var monitor: Any?
-    @Environment(\.isPageShowing) private var isPageShowing
+    @Environment(\.page) private var page
 
     private var keys: String { isRecording ? "Type shortcut" : hotkey.keys?.symbols ?? "None" }
 
@@ -19,7 +19,7 @@ struct ShortcutRow: View {
             Shortcut(keys, isField: true)
         }
         .onChange(of: isRecording) { isRecording ? listen() : stop() }
-        .onChange(of: isPageShowing) { isRecording = false }
+        .onChange(of: page?.isShowing) { isRecording = false }
         .onDisappear {
             isRecording = false
             stop()

@@ -8,11 +8,11 @@ extension View {
 
 private struct StillOutOfSight: ViewModifier {
     @State private var isInSight = true
-    @Environment(\.isPageShowing) private var isPageShowing
+    @Environment(\.page) private var page
 
     func body(content: Content) -> some View {
         // SwiftUI only follows what's read here, not in the closure.
-        let isStill = !isInSight || !isPageShowing
+        let isStill = !isInSight || page?.isShowing == false
         content
             .transaction {
                 guard isStill else { return }

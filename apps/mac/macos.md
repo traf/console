@@ -13,6 +13,7 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **Switches ignore masks.** Native controls draw in their own layer, so fade them with `.edgeFade()`
 - **Use `CardGrid`, not `LazyVGrid`,** which builds cards late, so they fly in
 - **Rolling text costs the same unseen.** macOS draws every frame of `.numericText()` on the main thread, for about a second whatever the animation, and keeps each letter size it drew in memory. `.stillOutOfSight()` ends it where nobody looks. Measured on 27.4
+- **Tell a page's views something with an object,** like `PageState`. When an environment value changes, SwiftUI checks every view on the page, which can take longer than a frame
 - **macOS 26 is the minimum.** Going lower broke the window's corners and size
 
 ## Permissions

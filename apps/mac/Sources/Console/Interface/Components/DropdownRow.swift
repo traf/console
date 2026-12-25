@@ -49,14 +49,14 @@ private struct DropdownTrigger<Choice: DropdownChoice, Mark: View>: ViewModifier
     @Binding var choice: Choice
     @Binding var isOpen: Bool
     let mark: (Choice) -> Mark
-    @Environment(\.isPageShowing) private var isPageShowing
+    @Environment(\.page) private var page
 
     private var choices: [Choice] { Array(Choice.allCases) }
 
     func body(content: Content) -> some View {
         content
             .dropdown(isOpen ? list : nil)
-            .onChange(of: isPageShowing) { isOpen = false }
+            .onChange(of: page?.isShowing) { isOpen = false }
             .onDisappear { isOpen = false }
             .accessibilityRepresentation {
                 Picker(title, selection: $choice) { ForEach(choices, id: \.self) { Text($0.name).tag($0) } }
