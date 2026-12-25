@@ -19,6 +19,7 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **Pick files instead of asking for Full Disk Access.** An Open dialog on the exact file needs one click and no restart, and also covers commands Console runs, such as `defaults`
 - **Full Disk Access is hard to give.** Since 27.3 it takes about eight clicks, a password and a restart, with no link to the list
 - **System Settings can't be read** without Accessibility, which shows the very indicator we hide. So `SystemSettings` holds measured positions, and returns nil when unsure. Measure again after a macOS update
+- **A permission belongs to who signed the app.** Signed with another certificate, macOS asks again, so `build.sh` signs like a release when it can
 - **Moving the app breaks its helper and login item.** macOS remembers the old path. `Registration.follow` registers again
 
 ## Camera
@@ -47,6 +48,11 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **Set the icon's visibility twice,** with and without `-currentHost`
 - **Each new icon ignores the setting** until it changes, so Console allows it, then disallows it. macOS makes a new one when an app starts using the permission again, and when MenuBarAgent restarts
 - **The icon has no window to look for.** `IconWatcher` follows the one log line that announces it. This needs an admin account
+
+## Peek
+
+- **A page in Peek is a stranger,** even from this Mac. It gets nothing from Console: no camera or microphone, clicks, typing, dialogs, new windows, downloads or other apps, and nothing it saves is kept. It can still load from the internet, as in a browser
+- **It stays on its own port.** A redirect anywhere else is turned down
 
 ## Menu bar
 

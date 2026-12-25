@@ -37,6 +37,7 @@ struct StageControls: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         .dropdowns()
+        .pickedLook()
         .padding(Theme.Space.edge)
         .background {
             if state.isPicking {

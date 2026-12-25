@@ -5,6 +5,7 @@ struct Shortcut: View {
     let keys: String
     /// Sunken when it can be changed.
     let isField: Bool
+    @Environment(\.look) private var look
 
     init(_ keys: String, isField: Bool = false) {
         self.keys = keys
@@ -13,8 +14,8 @@ struct Shortcut: View {
 
     var body: some View {
         Badge(
-            width: keys.count > 2 ? nil : Theme.Size.switchWidth,
-            glass: isField ? Theme.Palette.well : Theme.Palette.glass
+            width: keys.count > 2 ? nil : look == .glass ? Theme.Size.switchWidth : Theme.Flat.shortcut,
+            glass: isField ? look.well : look.glass
         ) { Text(keys).font(Theme.Typeface.key) }
         .accessibilityLabel(
             "Shortcut \(keys)")

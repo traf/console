@@ -8,15 +8,18 @@ struct Morph {
     let home: CGRect
     /// It can change on the way, such as when another shape is picked.
     var full: CGRect
+    /// The card's own corner.
+    let homeCorner: CGFloat
     /// Fades in place, for people who prefer less motion.
     var isStill = false
     /// How far along each edge is: 0 at home, 1 at full size, where it stops dead. Springing back from there would show
     /// the panel's own edge around it.
     private var left = Glide(), right = Glide(), bottom = Glide(), top = Glide()
 
-    init(home: CGRect, full: CGRect, isStill: Bool = false) {
+    init(home: CGRect, full: CGRect, homeCorner: CGFloat = Theme.Radius.inset, isStill: Bool = false) {
         self.home = home
         self.full = full
+        self.homeCorner = homeCorner
         self.isStill = isStill
     }
 
@@ -34,7 +37,7 @@ struct Morph {
         let speed = edges.map { abs($0.speed) }.max() ?? 0
         let way = min(max(slowest, 0), 1)
         let swell = Theme.Radius.swell * min(speed / Theme.Motion.swellSpeed, 1) * (1 - way)
-        let rest = mix(Theme.Radius.inset, Theme.Radius.panel, way)
+        let rest = mix(homeCorner, Theme.Radius.panel, way)
         return min(rest + swell, min(frame.width, frame.height) / 2)
     }
 

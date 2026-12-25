@@ -5,6 +5,7 @@ import SwiftUI
 struct HomePage: View {
     let utilities: [any Utility]
     let sections: Sections
+    @Environment(\.look) private var look
 
     var body: some View {
         SectionStack(places: utilities.map { sections.names.firstIndex(of: $0.name) ?? 0 }, lifted: lifted) {
@@ -12,7 +13,7 @@ struct HomePage: View {
                 let utility = utilities[index], isLifted = sections.lifted?.name == utility.name
                 UtilitySection(utility: utility, sections: sections)
                     .background {
-                        Theme.Shape.inset.fill(Theme.Palette.lifted).padding(-Theme.Space.compact)
+                        look.card.fill(Theme.Palette.lifted).padding(-Theme.Space.compact)
                             .opacity(isLifted ? 1 : 0)
                     }
                     .opacity(sections.lifted == nil || isLifted ? 1 : Theme.Palette.behind)

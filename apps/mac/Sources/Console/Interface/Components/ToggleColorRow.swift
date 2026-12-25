@@ -9,15 +9,20 @@ struct ToggleColorRow: View {
     }
 }
 
-/// A picture of a switch that's on, in the native one's proportions, which doesn't come this small.
+/// A switch that's on, as the theme has it. Glass gets a picture, since macOS's own doesn't come this small.
 private struct SwitchMark: View {
     let choice: ToggleColor
+    @Environment(\.look) private var look
 
     var body: some View {
-        Capsule().fill(fill)
+        if look == .glass { picture } else { DrawnSwitch(isOn: true).tint(fill) }
+    }
+
+    private var picture: some View {
+        Theme.Shape.pill(Theme.Size.switchMark.height).fill(fill)
             .frame(width: Theme.Size.switchMark.width, height: Theme.Size.switchMark.height)
             .overlay(alignment: .trailing) {
-                Capsule().fill(Theme.Palette.knob)
+                Theme.Shape.pill(Theme.Size.switchKnob.height).fill(Theme.Palette.knob)
                     .frame(width: Theme.Size.switchKnob.width, height: Theme.Size.switchKnob.height)
                     .padding(.trailing, (Theme.Size.switchMark.height - Theme.Size.switchKnob.height) / 2)
             }

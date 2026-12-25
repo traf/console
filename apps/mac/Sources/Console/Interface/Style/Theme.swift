@@ -45,6 +45,9 @@ enum Theme {
         static let mark: CGFloat = 12
         /// An info popover's text.
         static let info: CGFloat = 220
+        /// A peek at a page, and how small it's drawn: the page itself gets the room of a desktop window.
+        static let peek = CGSize(width: 480, height: 320)
+        static let peekScale: CGFloat = 0.4
         /// Header row, its badge and icon buttons.
         static let control: CGFloat = 28
         /// The header's band: the edge above its control row, and a section's gap below before the first section.
@@ -84,7 +87,11 @@ enum Theme {
         static let inset: CGFloat = 10
         /// Inside something with the inset corner, a tight space in from it.
         static let nested = inset - Space.tight
+        /// A page in its popover, a gap in from macOS's own corner of 20.
+        static let page: CGFloat = 12
         static let mark: CGFloat = 2
+        /// A tiny card, standing for Glass.
+        static let swatch: CGFloat = 4
         /// Added to live video's corners at its fastest.
         static let swell: CGFloat = 48
     }
@@ -94,6 +101,12 @@ enum Theme {
         static let panel = RoundedRectangle(cornerRadius: Radius.panel)
         static let inset = RoundedRectangle(cornerRadius: Radius.inset)
         static let nested = RoundedRectangle(cornerRadius: Radius.nested)
+        static let page = RoundedRectangle(cornerRadius: Radius.page)
+        static let swatch = RoundedRectangle(cornerRadius: Radius.swatch)
+        /// Everything in Mono.
+        static let square = RoundedRectangle(cornerRadius: 0)
+        /// Fully round, for something this tall.
+        static func pill(_ height: CGFloat) -> RoundedRectangle { RoundedRectangle(cornerRadius: height / 2) }
         /// A picture of a shape, at the size of a mark.
         static let mark = RoundedRectangle(cornerRadius: Radius.mark)
     }
@@ -181,17 +194,81 @@ enum Theme {
         }
     }
 
-    /// Geist for text, Geist Mono for labels and badges (both bundled in `Resources/Fonts`). Shortcuts
+    /// Surfaces without borders or gradients, which Mono and Dot share.
+    enum Flat {
+        /// More solid in light than Glass's, so dark windows behind don't turn it grey.
+        static let panel = Glass(
+            dark: Palette.panel.dark, light: (Palette.tone(0.98, 0.84), Palette.tone(0.98, 0.84)))
+        static let glass = flat(dark: Palette.tone(1, 0.06), light: Palette.tone(0, 0.06))
+        static let glassHover = flat(dark: Palette.tone(1, 0.1), light: Palette.tone(0, 0.1))
+        /// On, and the filled part of Mono's readings: the lightest thing on the panel.
+        static let glassOn = flat(dark: Palette.tone(1, 0.18), light: Palette.tone(1, 1))
+        static let well = flat(dark: Palette.tone(0, 0.4), light: Palette.tone(0, 0.12))
+        /// The height of a row, and of Mono's readings.
+        static let row: CGFloat = 40
+        /// The least a shortcut takes, so they line up.
+        static let shortcut: CGFloat = 32
+
+        private static func flat(dark: NSColor, light: NSColor) -> Glass {
+            Glass(dark: (dark, dark), light: (light, light), edge: (.clear, .clear))
+        }
+    }
+
+    /// What Mono has of its own.
+    enum Mono {
+        /// A card's height.
+        static let card: CGFloat = 80
+        /// A switch and its knob.
+        static let toggle = CGSize(width: 28, height: 14)
+        static let knob = CGSize(width: 14, height: 10)
+        /// Closer than a section's label, so the longest name fits its card.
+        static let tracking: CGFloat = 0.2
+    }
+
+    /// What Dot has of its own. Grids are counted in dots, and every dot in one has a place as wide as it's tall.
+    enum Dot {
+        /// A card's height, and its icon's.
+        static let card: CGFloat = 92
+        static let icon: CGFloat = 24
+        /// A dot's radius, as a share of its place.
+        static let radius: CGFloat = 0.4
+        /// A switch, with a knob as wide as it's tall.
+        static let toggle = CGSize(width: 28, height: 14)
+        static let toggleColumns = 8
+        static let toggleRows = 4
+        /// A reading's bar.
+        static let barHeight: CGFloat = 10
+        static let barColumns = 27
+        static let barRows = 2
+        /// Its number, no taller than its digits.
+        static let number: CGFloat = 28
+        /// A tiny picture of the theme.
+        static let swatch = 3
+        /// A dotted line: its dots, and from one to the next.
+        static let line = StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0, 6])
+        /// A switch's knob when it's on, as far from its color as it gets.
+        static let knob = Palette.adaptive(dark: Palette.tone(1, 1), light: Palette.tone(0, 1))
+        /// How strong that color is, so the knob stands out from every one, graphite too.
+        static let track = 0.64
+        /// A dot that isn't lit.
+        static let off = Palette.adaptive(dark: Palette.tone(1, 0.14), light: Palette.tone(0, 0.14))
+    }
+
+    /// Geist for text, Geist Mono for labels and badges (all bundled in `Resources/Fonts`). Shortcuts
     /// use the system face, which draws ⌘ and the other key symbols.
     enum Typeface {
         static let label = geist("Geist Mono", size: 10, weight: 500)
         static let labelTracking: CGFloat = 0.8
         static let title = geist("Geist", size: 13, weight: 500)
         static let detail = geist("Geist", size: 12, weight: 400)
+        /// What a card does, under its name in Mono.
+        static let sublabel = geist("Geist", size: 11, weight: 400)
         /// The permission guide's current step, the one thing to read.
         static let step = geist("Geist", size: 18, weight: 500)
         /// Live numbers: monospaced so digits don't shift as they change.
         static let value = geist("Geist Mono", size: 12, weight: 400)
+        /// A reading in Dot. It has one weight.
+        static let number = Font(NSFont(name: "GeistPixel-Circle", size: 32) ?? .systemFont(ofSize: 32))
         static let key = Font.system(size: 11, weight: .medium)
 
         /// Geist ships as variable fonts, which ignore SwiftUI's `.weight()`; set the weight axis directly.

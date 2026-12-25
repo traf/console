@@ -41,12 +41,13 @@ apps/
       ConsoleKit/         What the app and features share
         Contract/         Utility, Card, Video, Meter, Ranking, Notice, Status, Action
         Permissions/      Switch, Permission, PermissionRequest, Registration
-        Support/          Icon, Glyph, Bytes, Command, Problem, Log, Overlay, PrivateCall
+        Support/          Icon, Glyph, Bytes, Command, Problem, Processes, Log, Overlay, PrivateCall
       Utilities/          One folder per feature
         Stim/             "Power": Utility (the feature), Helper (root daemon), Support (shared XPC)
         Tools/            The mirror and the flashlight
         Hide/             "Interface": tweaks, autohiding, and ProtectionOverride
         Activity/         Memory, CPU, quitting apps
+          Ports/          What runs on open ports, a peek at its page, and killing it
         Storage/          Disk space, and what can be cleared
     Resources/            App icon, accent color, fonts, Info.plist, the AppleScript dictionary
     Tests/                What breaks quietly
@@ -67,13 +68,15 @@ Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities n
 - Force quit another app, or send `SIGKILL`
 - Write back a list that failed to read. You'd erase other apps' entries
 - Delete anything the user didn't click, or that can't be proven safe
-- Add a dependency to the app, analytics, or a network request other than updates
+- Add a dependency to the app, analytics, or a network request other than updates and Peek, which only opens pages this Mac serves
 - Record, save or send what the camera sees, or run it while the mirror is closed
 - Commit keys, signing details, personal paths or real app data
 
 ## Adding things
 
 **A card, reading or list:** add it where the utility builds `cards`, `meters` or `rankings`. Then follow **Keeping the README in sync**. Added, renamed or removed a card? Run `scripts/raycast.py` to give Raycast the same list.
+
+**A peek at a page:** give the ranking's entry a `page`, and its row gets a Peek button that shows it in `PeekView`, with the row's own action. Only pages this Mac serves.
 
 **Live video:** give the card a `Video`, and `Stage` opens it. Only the utility touches the camera.
 
@@ -89,7 +92,7 @@ Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities n
 
 **An app:** give it its own folder in `apps/`, with its own README and dependencies. Add it to the map above and its checks to `scripts/check.sh`.
 
-**An icon:** add a case to `Icon` named after the [VS Icon](https://visual.systems/modules/icon), then run `scripts/icons.py`. It fetches every icon in one style, `round-filled-radius-2-stroke-1.5`, so never paste one in or mix styles. Only the logo is rounder, to match the app icon.
+**An icon:** add a case to `Icon` named after the [VS Icon](https://visual.systems/modules/icon), then run `scripts/icons.py`. It fetches every icon in two styles: `round-filled-radius-2-stroke-1.5`, and `square-filled-radius-0-stroke-1.5` for Mono. `Icon` picks by itself, and draws Dot's from the first. Never paste one in or mix styles. Only the logo is rounder, to match the app icon.
 
 **A permission:** add it to `Permission`. Prefer `.picking`, which covers only the files needed. One that macOS guards for signed apps, like the camera, also goes in `Console.entitlements` and `Info.plist`. Never write a flow, wait or notice in a utility.
 
@@ -118,21 +121,25 @@ Native, monochrome, quiet. If a detail stands out, it's probably wrong.
 | A page of the panel | `PageScroll`, so each keeps its own place |
 | A section of any page | `PanelSection` |
 | A card | `Tile` in a `CardGrid`; `CardTile` when it's a switch or opens something |
+| A reading | `Meter`, drawn by `MeterTile`. Give it a `share` when it's part of a whole, and a `short` value if it's long |
 | A list | `Row`s on a `RowCard`, split by `RowSeparator` |
 | A row that does something | `RowButton`; `SwitchRow` and `DropdownRow` are built on it |
 | A dropdown | `DropdownRow`, or `dropdown(_:choice:isOpen:mark:)` on anything else, with an enum that's a `DropdownChoice`. Never `Picker` or `Menu` |
 | A switch | `CardSwitch`, or `miniSwitch()` for a picture of one |
 | Any other button | `ActionButton`, `IconButton`, or a `Button` with `Press` |
 | An icon | `Icon` with `square(_:)` |
+| Something shown on hover | `hoverPopover(isShown:)`, or `InfoMark` for text. `NativePopover` when it stays up |
 | A window over everything | `Overlay` |
 
-- **Color** is only for a switch that's on, its picker in settings, and the menu bar badge. Switches take theirs from `toggleColor()`, never `.tint` of their own
-- **Surfaces** use `glass(_:in:)`. Raised ones are lighter than the panel, in light and dark. What you type into is sunken: `Palette.well`. Liquid Glass is only for the header button; it washes out text
-- **Corners** come from `Theme.Shape`. The panel's 16 matches macOS's own window shape; don't change it
+- **Themes:** there are three, and `Look` is the one picked. **Glass**, the default, is rounded, with macOS's own switches. **Mono** is square and flat, switches too. **Dot** is flat, and draws icons, switches, lines and readings in dots with `DotMatrix`. Views take surfaces and corners from `@Environment(\.look)`, and only `Components/` lays things out differently. Check every change in all three, in light and dark
+- **Color** is only for what's on, its picker in settings, and the menu bar badge. It comes from `toggleColor()`, never `.tint` of your own
+- **Surfaces** use `glass(_:in:)`. In Glass, raised ones are lighter than the panel, in light and dark. In Mono and Dot, what's on is the lightest. What you type into is sunken: `look.well`. Liquid Glass is only for the header button; it washes out text
+- **Corners** come from `Look`, or `Theme.Shape` for what's the same in all. The panel's 16 matches macOS's own window shape; don't change it
+- **Cards are one column wide.** An odd one leaves a gap; never stretch it to fill the row
 - **Nothing jumps.** Same size while loading, busy, on and off. Lists reserve their rows
 - **Motion:** hover uses `Motion.hover`. Text that changes uses `.textTransition(value)`
 - **Lists** go largest first. A row's action replaces its value on hover; what can't be undone takes a second click
-- **Type** is Geist, and Geist Mono for labels and live numbers. Set weight in `Theme.Typeface`; `.weight()` does nothing on these fonts
+- **Type** is Geist, and Geist Mono for labels and live numbers. Geist Pixel is only for Dot's readings; it's too faint any smaller. Set weight in `Theme.Typeface`; `.weight()` does nothing on these fonts
 
 ## Copy
 
@@ -143,6 +150,7 @@ For every word users see: the app, errors, the README, the changelog, Raycast an
 > + new tools section with quick mirror & flashlight
 > + added reordering of sections in your console
 
+- **Use the word people already use** for that feature: kill a port, quit an app, shut down a simulator, clear a cache
 - **Labels and headings** name the thing: "Reorder sections". Sentence case, no full stop
 - **Details** say what it does, in one line that fits its card, 24 characters at most
 - **Errors** say what happened, then what to do: "Setting didn't change. Try again"

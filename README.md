@@ -4,7 +4,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/pictures/features-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/readme/pictures/features-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/pictures/features-dark.svg">
-  <img src="assets/readme/pictures/features-light.svg" width="100%" alt="Console’s panel and what’s on it. Keep it awake: Stim, and Stim+ with the lid closed. Free up space: Disk, Junk. Clear the screen: Hide Dock, Hide desktop items, Hide menu bar, Hide app menus, Hide override icon. Tools: Mirror, Flashlight. Reorder sections: drag them into any order. Theming: light, dark &amp; toggle colors. See what’s busy: Memory, CPU. Open source, private, and native, built with Swift.">
+  <img src="assets/readme/pictures/features-light.svg" width="100%" alt="Console’s panel and what’s on it. Keep it awake: Stim, and Stim+ with the lid closed. Free up space: Disk, Junk. Clear the screen: Hide Dock, Hide desktop items, Hide menu bar, Hide app menus, Hide override icon. Tools: Mirror, Flashlight. Reorder sections: drag them into any order. Themes: Glass, Mono &amp; Dot. Appearance: dark mode &amp; toggle colors. See what’s busy: Memory, CPU. Open ports: peek at what’s running, then kill it. Open source, private, and native, built with Swift.">
 </picture></p>
 
 <p align="center"><sub><a href=".github/CONTRIBUTING.md#build-it-yourself">Build it yourself</a> · <a href="LICENSE">MIT</a> © <a href="https://visual.systems">VisualSystem™</a><br>The logo and icons are for use in Console only. Type is <a href="apps/mac/Resources/Fonts/OFL.txt">Geist</a>.</sub></p>

@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- Fixed the page jumping to the top when opening settings
+- Added open ports to Activity, to see what's on each & kill it
+- Added Peek to preview a port's page, idea by [ALVSR7](https://github.com/ALVSR7)
+- Added Mono theme, with square cards & switches
+- Added Dot theme, with icons, switches & readings made of dots
+- Fixed the page jumping to the top when opening settings, by [ALVSR7](https://github.com/ALVSR7)
 
 ## 1.4.0
 

@@ -16,7 +16,7 @@ def titles(kinds=f"{CARDS}|Meter"):
     for utility in re.findall(r"(\w+)\(\)", re.search(r"utilities: \[any Utility\] = \[(.*?)\]", app, re.S)[1]):
         code = "\n".join(file.read_text() for file in sorted((SOURCES / "Utilities" / utility).rglob("*.swift")))
         pattern = r'\b(?:%s)\((?:[^()"]*(?:"[^"]*",[^()"]*)?)title: "([^"]+)"'
-        if not re.search(pattern % f"{CARDS}|Meter", code):
-            sys.exit(f"panel: found no cards in {utility}. Does scripts/panel.py need updating?")
+        if not re.search(pattern % f"{CARDS}|Meter|Ranking", code):
+            sys.exit(f"panel: found no cards or lists in {utility}. Does scripts/panel.py need updating?")
         titles += re.findall(pattern % kinds, code)
     return titles

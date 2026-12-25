@@ -31,10 +31,8 @@ enum AppMemory {
 
     /// Apps by memory, largest first. Processes outside an app (system daemons, other users) are left out.
     static func sample() -> [Usage] {
-        var pids = [pid_t](repeating: 0, count: Int(proc_listallpids(nil, 0)) + 64)
-        let found = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size)))
         var totals: [String: (bytes: UInt64, pids: [pid_t])] = [:]
-        for pid in pids.prefix(max(found, 0)) where pid > 0 {
+        for pid in Processes.all() {
             guard let bytes = footprint(of: pid), let app = simulator(pid) ?? appPath(of: responsible(for: pid)) else {
                 continue
             }
@@ -57,23 +55,20 @@ enum AppMemory {
 
     /// The outermost app bundle the process runs from, so a helper inside Chrome.app counts as Chrome.
     private static func appPath(of pid: pid_t) -> String? {
-        guard let components = executable(of: pid)?.split(separator: "/", omittingEmptySubsequences: false) else {
+        guard let components = Processes.executable(of: pid)?.split(separator: "/", omittingEmptySubsequences: false)
+        else {
             return nil
         }
         guard let end = components.firstIndex(where: { $0.hasSuffix(".app") }) else { return nil }
         return components[...end].joined(separator: "/")
     }
 
-    static func executable(of pid: pid_t) -> String? {
-        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
-        guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
-        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
-    }
-
     /// Booted simulators run as many processes from CoreSimulator's own folders, with no app around them and
     /// whether or not a simulator window is open. Count them all under one row, keyed by `simulators`.
     private static func simulator(_ pid: pid_t) -> String? {
-        guard let path = executable(of: pid), path.contains("/Library/Developer/CoreSimulator/") else { return nil }
+        guard let path = Processes.executable(of: pid), path.contains("/Library/Developer/CoreSimulator/") else {
+            return nil
+        }
         return simulators
     }
 

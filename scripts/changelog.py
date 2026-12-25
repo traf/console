@@ -22,7 +22,7 @@ for version, body in sections:
     for line in filter(None, map(str.strip, body.splitlines())):
         if not re.match(r"- (Added|Improved|Changed|Fixed|Removed) ", line):
             problems.append(f"Start with Added, Improved, Changed, Fixed or Removed: {line}")
-        elif len(line) > LONGEST:
+        elif len(re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", line)) > LONGEST:  # A link counts as the words it shows.
             problems.append(f"Keep it under {LONGEST} characters: {line}")
         elif line.endswith("."):
             problems.append(f"No full stop: {line}")

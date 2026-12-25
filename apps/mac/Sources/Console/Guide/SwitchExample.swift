@@ -13,6 +13,8 @@ struct SwitchExample: View {
         Row(glyph: .app(NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)), title: Self.name) {
             Toggle("", isOn: .constant(isOn || reduceMotion)).miniSwitch()
         }
+        // System Settings looks the same in every theme.
+        .look(.glass)
         .glass(Theme.Palette.glassOn, in: Theme.Shape.inset)
         .allowsHitTesting(false)
         .accessibilityHidden(true)

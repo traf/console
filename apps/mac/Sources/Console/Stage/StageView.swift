@@ -37,7 +37,8 @@ final class StageView: NSView {
         self.ratio = ratio
         before = shapes[ratio] ?? home
         morph = Morph(
-            home: home, full: before, isStill: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            home: home, full: before, homeCorner: Look.picked.radius,
+            isStill: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         controls = StageControls.State(ratio: ratio)
         buttons = StageControlsView(rootView: StageControls(state: controls))
         // It's given its size, and never asks for one.

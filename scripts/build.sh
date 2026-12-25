@@ -8,8 +8,11 @@ mkdir -p apps/mac/.build
 staging=$(mktemp -d apps/mac/.build/console-XXXXXX)
 trap 'rm -rf "$staging"' EXIT
 
-# Stim+ needs the app and helper signed by one Apple team; ad-hoc builds only run Stim.
-identity=${CONSOLE_SIGNING_IDENTITY:-$(security find-identity -v -p codesigning | grep '"Apple Development' | head -1 | awk '{print $2}' || true)}
+# Signed like a release when it can be: macOS ties permissions, such as the camera, to who signed the app, so going from
+# one to the other would ask again. Stim+ needs the app and helper signed by one Apple team; ad-hoc builds only run Stim.
+signer() { security find-identity -v -p codesigning | grep "\"$1" | head -1 | awk '{print $2}' || true; }
+identity=${CONSOLE_SIGNING_IDENTITY:-$(signer "Developer ID Application")}
+identity=${identity:-$(signer "Apple Development")}
 identity=${identity:--}
 scripts/bundle.sh "$identity" "$staging"
 if [ "$identity" = - ]; then echo "Ad-hoc build: Stim works; Stim+ needs an Apple Development identity."; fi

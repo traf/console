@@ -125,10 +125,18 @@ extension View {
     func panelFrame(padded: Bool = true, in shape: some InsettableShape = Theme.Shape.panel) -> some View {
         padding(padded ? Theme.Space.edge : 0)
             .frame(width: Theme.Size.panel, alignment: .topLeading)
-            .glass(Theme.Palette.panel, in: shape)
+            .modifier(PanelGlass(shape: shape))
             .background(Backdrop())
             .clipShape(shape)
             .toggleColor()
+            .pickedLook()
             .windowAppearance()
     }
+}
+
+private struct PanelGlass<Outline: InsettableShape>: ViewModifier {
+    let shape: Outline
+    @Environment(\.look) private var look
+
+    func body(content: Content) -> some View { content.glass(look.panel, in: shape) }
 }

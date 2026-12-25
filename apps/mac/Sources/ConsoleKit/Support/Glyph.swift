@@ -11,8 +11,7 @@ public enum Glyph: View {
     public var body: some View {
         switch self {
         case .icon(let icon): icon
-        case .image(let image):
-            Image(nsImage: image).renderingMode(.template).resizable().aspectRatio(contentMode: .fit)
+        case .image(let image): TemplateImage(image: image)
         case .app(let image): Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
         }
     }

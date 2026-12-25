@@ -1,7 +1,7 @@
 import ConsoleKit
 import SwiftUI
 
-/// A utility on the home page: its readings as cards side by side, its lists as rows on one card, its switches as cards
+/// A utility on the home page: its readings as cards side by side, its lists as rows on a card each, its switches as cards
 /// in the two-column grid, and its notices.
 struct UtilitySection: View {
     let utility: any Utility

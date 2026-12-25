@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The color of a switch that's on, picked in settings. The same choices as Color in System Settings, in its order.
+/// The color of what's on, a switch or a card's icon, picked in settings. The same choices as Color in System Settings, in its order.
 enum ToggleColor: String, DropdownChoice {
     /// The color picked in System Settings. For Multicolor, where every app has its own, that's green: `AccentColor` in
     /// `Colors.xcassets`.
@@ -28,7 +28,7 @@ enum ToggleColor: String, DropdownChoice {
 }
 
 extension View {
-    /// Colors every switch inside, and follows the choice in settings and in macOS as they change.
+    /// Colors everything that's on inside, and follows the choice in settings and in macOS as they change.
     func toggleColor() -> some View { modifier(ToggleTint()) }
 }
 

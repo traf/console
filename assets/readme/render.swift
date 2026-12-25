@@ -1,5 +1,6 @@
 import AppKit
 import ConsoleKit
+import SwiftUI
 import Vision
 
 // Everything here is made up. Never put a real Mac's numbers, apps or files in the README.
@@ -25,12 +26,28 @@ let interface = [
     ) {},
 ]
 let activity = [
-    Meter(icon: .chip, title: "Memory", value: "18 of 32 GB"), Meter(icon: .processor, title: "CPU", value: "12%"),
+    Meter(icon: .chip, title: "Memory", value: "18/32 GB used", short: "18/32 GB", share: 18 / 32),
+    Meter(icon: .processor, title: "CPU", value: "12%", share: 0.12),
 ]
-let junk: [(icon: Icon, title: String, value: String)] = [
-    (.hammer, "Build files", "11.8 GB"), (.phone, "Simulators", "6.4 GB"),
-    (.package, "Package downloads", "3.7 GB"), (.apps, "App caches", "2.2 GB"),
+typealias Entry = (icon: Icon, title: String, detail: String?, value: String)
+let junk: [Entry] = [
+    (.hammer, "Build files", nil, "11.8 GB"), (.phone, "Simulators", nil, "6.4 GB"),
+    (.package, "Package downloads", nil, "3.7 GB"), (.apps, "App caches", nil, "2.2 GB"),
 ]
+let ports: [Entry] = [
+    (.console, "shop", "next · apps/web", "3000"), (.console, "shop", "wrangler · apps/api", "8787"),
+    (.console, "portfolio", "vite", "5173"), (.console, "postgres", nil, "5432"),
+]
+
+/// The app's `Look`, without what only its views need.
+enum ReadmeLook: CaseIterable { case glass, mono, dot }
+
+extension CGPath {
+    /// The frame of each circle in a path made of them.
+    func applyDots(_ body: (CGRect) -> Void) {
+        for circle in componentsSeparated() { body(circle.boundingBoxOfPath) }
+    }
+}
 
 /// One picture's SVG. GitHub allows no fonts or scripts in one, so text is drawn as outlines, each stored once, and
 /// motion is CSS. Points are the app's own, from the top left.
@@ -227,7 +244,11 @@ let junk: [(icon: Icon, title: String, value: String)] = [
 
     /// An icon's paths, on its 24-point square, to a hundredth of a point.
     private func artwork(_ icon: Icon) -> String {
-        icon.svg.matches(of: /<path[^>]*>/).map { path in
+        paths(icon.svg)
+    }
+
+    private func paths(_ svg: String) -> String {
+        svg.matches(of: /<path[^>]*>/).map { path in
             String(path.output).replacing(/\ (fill|clip-rule)="[^"]*"/, with: "")
                 .replacing(/\d+\.\d+/) { n(CGFloat(Double($0.output)!)) }
         }.joined()
@@ -354,13 +375,13 @@ let junk: [(icon: Icon, title: String, value: String)] = [
             secondary)
     }
 
-    /// Appearance in settings, and what it does to the cards.
+    /// Settings, and what they do to the cards.
     func appearance(width: CGFloat) {
         let row = Theme.Size.row + 2 * Theme.Space.compact, inset = Theme.Space.inset, mark = Theme.Size.mark
         let rect = CGRect(x: 0, y: 0, width: width, height: 2 * row + Theme.Size.line)
         card(rect)
         // `DropdownRow`
-        for (index, setting) in [("Theme", dark ? "Dark" : "Light"), ("Toggle color", "Blue")].enumerated() {
+        for (index, setting) in [("Appearance", "System"), ("Toggle color", "Blue")].enumerated() {
             let top = CGFloat(index) * (row + Theme.Size.line), middle = top + row / 2, font = Theme.Typeface.detail
             if index > 0 { box(CGRect(x: inset, y: top - 1, width: width - inset, height: 1), paint(.separatorColor)) }
             text(setting.0, Theme.Typeface.title, primary, x: inset, middle: middle, weight: 16)
@@ -378,6 +399,163 @@ let junk: [(icon: Icon, title: String, value: String)] = [
         }
     }
 
+    // MARK: Themes
+
+    /// The same cards in every theme: side by side, fading out where they stop lining up, or stacked on phones.
+    func themes(column: CGFloat, height tall: CGFloat?) {
+        let gap = Theme.Space.gap, fade = Theme.Size.footer
+        if let tall {
+            let wide = 3 * column + 2 * Theme.Space.edge
+            let mask = part("themes fade") {
+                "<linearGradient id=\"\($0)f\" gradientUnits=\"userSpaceOnUse\" x2=\"0\" y1=\"\(n(tall - fade))\" y2=\"\(n(tall))\"><stop stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/></linearGradient><mask id=\"\($0)\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"\(n(wide))\" height=\"\(n(tall))\"><rect width=\"\(n(wide))\" height=\"\(n(tall))\" fill=\"url(#\($0)f)\"/></mask>"
+            }
+            body += "<g mask=\"url(#\(mask))\">"
+        }
+        var top: CGFloat = 0
+        for (index, look) in ReadmeLook.allCases.enumerated() {
+            at(tall == nil ? 0 : CGFloat(index) * (column + Theme.Space.edge), top) {
+                var y: CGFloat = 0
+                func fits(_ height: CGFloat) -> Bool { tall.map { y < $0 } ?? true }
+                for (card, meter) in zip(power, activity).prefix(tall == nil ? 1 : 2) {
+                    guard fits(0) else { break }
+                    y += themed(card, look, y: y, width: column) + gap
+                    guard fits(0) else { break }
+                    y += themed(meter, look, y: y, width: column) + gap
+                }
+                if tall == nil { top += y - gap + Theme.Space.section }
+            }
+        }
+        if tall != nil { body += "</g>" }
+    }
+
+    static func stackedThemes() -> CGFloat {
+        let glass = 2 * Theme.Size.card, mono = Theme.Mono.card + Theme.Flat.row, dot = 2 * Theme.Dot.card
+        return glass + mono + dot + 3 * Theme.Space.gap + 2 * Theme.Space.section
+    }
+
+    /// `Tile` as each theme lays it out. Gives back its height.
+    private func themed(_ card: Card, _ look: ReadmeLook, y: CGFloat, width: CGFloat) -> CGFloat {
+        guard look != .glass, case .icon(let icon) = card.glyph else {
+            tile(card.glyph, card.title, card.detail, isOn: card.isOn, x: 0, y: y, width: width)
+            return Theme.Size.card
+        }
+        let isDot = look == .dot, tall = isDot ? Theme.Dot.card : Theme.Mono.card, inset = Theme.Space.inset
+        let size = isDot ? Theme.Dot.icon : Theme.Size.glyph, color = card.isOn ? primary : secondary
+        let switchSize = isDot ? Theme.Dot.toggle : Theme.Mono.toggle
+        at(0, y) {
+            glass(
+                card.isOn ? Theme.Flat.glassOn : Theme.Flat.glass, rect: CGRect(x: 0, y: 0, width: width, height: tall),
+                radius: isDot ? Theme.Radius.inset : 0)
+            let place = CGRect(
+                x: width - inset - switchSize.width, y: inset + (size - switchSize.height) / 2, width: switchSize.width,
+                height: switchSize.height)
+            if isDot {
+                at(inset, inset) {
+                    dots(DottedImage(image: icon.image(), side: size).path(in: CGRect(x: 0, y: 0, width: size, height: size)), color)
+                }
+                dotSwitch(isOn: card.isOn, place)
+            } else {
+                let id = part("square \(icon.rawValue)") { "<g id=\"\($0)\">\(paths(icon.squareSVG))</g>" }
+                body +=
+                    "<use href=\"#\(id)\" transform=\"translate(\(n(inset)) \(n(inset))) scale(\((size / 24 * 10_000).rounded() / 10_000))\" \(paint(color))/>"
+                squareSwitch(isOn: card.isOn, place)
+            }
+            let titles = isDot ? Theme.Typeface.title : Theme.Typeface.label
+            let details = isDot ? Theme.Typeface.detail : Theme.Typeface.sublabel
+            let low = tall - inset - height(details)
+            text(
+                isDot ? card.title : card.title.uppercased(), titles, primary, x: inset,
+                middle: low - Theme.Space.lines - height(titles) / 2, tracking: isDot ? 0 : Theme.Mono.tracking, weight: 16)
+            text(card.detail, details, secondary, x: inset, middle: low + height(details) / 2, weight: dark ? 16 : 0)
+        }
+        return tall
+    }
+
+    /// `MeterTile` as each theme lays it out. Gives back its height.
+    private func themed(_ meter: Meter, _ look: ReadmeLook, y: CGFloat, width: CGFloat) -> CGFloat {
+        let inset = Theme.Space.inset, share = meter.share ?? 0
+        switch look {
+        case .glass:
+            tile(.icon(meter.icon), meter.title, meter.value, isOn: nil, x: 0, y: y, width: width)
+            return Theme.Size.card
+        case .mono:
+            let tall = Theme.Flat.row, value = Theme.Typeface.value
+            at(0, y) {
+                glass(Theme.Flat.glass, rect: CGRect(x: 0, y: 0, width: width, height: tall), radius: 0)
+                glass(Theme.Flat.glassOn, rect: CGRect(x: 0, y: 0, width: width * share, height: tall), radius: 0)
+                text(
+                    meter.title.uppercased(), Theme.Typeface.label, primary, x: inset, middle: tall / 2,
+                    tracking: Theme.Mono.tracking, weight: 16)
+                text(
+                    meter.short, value, secondary, x: width - inset - self.width(meter.short, value), middle: tall / 2,
+                    weight: dark ? 16 : 0)
+            }
+            return tall
+        case .dot:
+            let tall = Theme.Dot.card, titles = Theme.Typeface.title, details = Theme.Typeface.detail
+            let number = String(meter.short.prefix(while: \.isNumber)), pixel = NSFont(name: "GeistPixel-Circle", size: 32)!
+            at(0, y) {
+                glass(
+                    Theme.Flat.glass, rect: CGRect(x: 0, y: 0, width: width, height: tall), radius: Theme.Radius.inset)
+                text(meter.title, titles, secondary, x: inset, middle: inset + height(titles) / 2, weight: 16)
+                let bar = CGRect(
+                    x: inset, y: tall - inset - Theme.Dot.barHeight, width: width - 2 * inset, height: Theme.Dot.barHeight)
+                // The number stands midway between its name and its bar, and its unit on the same line.
+                let middle = (inset + height(titles) + bar.minY) / 2, base = middle + pixel.capHeight / 2
+                text(number, pixel, primary, x: inset, middle: base - (pixel.ascender + pixel.descender) / 2)
+                text(
+                    String(meter.short.dropFirst(number.count)), details, secondary,
+                    x: inset + self.width(number, pixel) + Theme.Space.tight,
+                    middle: base - (details.ascender + details.descender) / 2, weight: dark ? 16 : 0)
+                // As many columns as fit, so the dots keep their size on this wider card.
+                let columns = Int(bar.width / bar.height * CGFloat(Theme.Dot.barRows)), rows = Theme.Dot.barRows
+                let lit = CGFloat(columns) * share
+                dots(DotMatrix(columns: columns, rows: rows, lit: lit...CGFloat(columns)).path(in: bar), NSColor(Theme.Dot.off))
+                dots(DotMatrix(columns: columns, rows: rows, lit: 0...lit).path(in: bar), primary)
+            }
+            return tall
+        }
+    }
+
+    /// `SquareSwitch`
+    private func squareSwitch(isOn: Bool, _ rect: CGRect) {
+        let knob = Theme.Mono.knob, pad = (rect.height - knob.height) / 2
+        if isOn { box(rect, paint(.systemGreen)) } else { glass(Theme.Flat.well, rect: rect, radius: 0) }
+        box(
+            CGRect(
+                x: isOn ? rect.maxX - pad - knob.width : rect.minX + pad, y: rect.minY + pad, width: knob.width,
+                height: knob.height), isOn ? "fill=\"#fff\"" : paint(secondary))
+    }
+
+    /// `DotSwitch`
+    private func dotSwitch(isOn: Bool, _ rect: CGRect) {
+        let columns = Theme.Dot.toggleColumns, rows = Theme.Dot.toggleRows, start = CGFloat(isOn ? columns - rows : 0)
+        for isRest in [true, false] {
+            let color: NSColor =
+                switch (isRest, isOn) {
+                case (true, true): .systemGreen.withAlphaComponent(Theme.Dot.track)
+                case (true, false): NSColor(Theme.Dot.off)
+                case (false, true): NSColor(Theme.Dot.knob)
+                case (false, false): secondary
+                }
+            dots(
+                DotMatrix(columns: columns, rows: rows, lit: start...start + CGFloat(rows), isRounded: true, isRest: isRest)
+                    .path(in: rect), color)
+        }
+    }
+
+    /// A path made of circles, as points with round ends: a tenth of what their outlines would take.
+    private func dots(_ path: Path, _ color: NSColor) {
+        var sizes: [CGFloat: String] = [:]
+        path.cgPath.applyDots { dot in
+            let size = (dot.width * 10).rounded() / 10
+            sizes[size, default: ""] += "M\(n(dot.midX)) \(n(dot.midY))h0"
+        }
+        for (size, points) in sizes.sorted(by: { $0.key < $1.key }) {
+            body += "<path d=\"\(points)\" stroke-width=\"\(n(size))\" stroke-linecap=\"round\" \(paint(color, "stroke"))/>"
+        }
+    }
+
     /// Section labels, larger than in the app, with the middle one picked up.
     func order(width: CGFloat) {
         let scale: CGFloat = 1.32, pad = Theme.Space.inset
@@ -392,19 +570,27 @@ let junk: [(icon: Icon, title: String, value: String)] = [
     }
 
     /// `RankingRows` on a `RowCard`.
-    func rows(width: CGFloat) {
+    func rows(_ entries: [Entry], width: CGFloat) {
         let row = Theme.Size.row + 2 * Theme.Space.compact, inset = Theme.Space.inset
         let rect = CGRect(
-            x: 0, y: 0, width: width, height: CGFloat(junk.count) * (row + Theme.Size.line) - Theme.Size.line)
+            x: 0, y: 0, width: width, height: CGFloat(entries.count) * (row + Theme.Size.line) - Theme.Size.line)
         card(rect)
         let start = inset + Theme.Size.icon + Theme.Space.compact, value = Theme.Typeface.value
-        for (index, entry) in junk.enumerated() {
+        for (index, entry) in entries.enumerated() {
             let top = CGFloat(index) * (row + Theme.Size.line), middle = top + row / 2
             if index > 0 {
                 box(CGRect(x: start, y: top - 1, width: width - start, height: 1), paint(.separatorColor))
             }
             glyph(.icon(entry.icon), x: inset, y: middle - Theme.Size.icon / 2, size: Theme.Size.icon, secondary)
-            text(entry.title, Theme.Typeface.title, primary, x: start, middle: middle, weight: 16)
+            let titles = Theme.Typeface.title, details = Theme.Typeface.detail
+            // With a detail, the two lines are centered together.
+            let shift = entry.detail == nil ? 0 : (Theme.Space.lines + height(details)) / 2
+            text(entry.title, titles, primary, x: start, middle: middle - shift, weight: 16)
+            if let detail = entry.detail {
+                text(
+                    detail, details, secondary, x: start, middle: middle + (Theme.Space.lines + height(titles)) / 2,
+                    weight: dark ? 16 : 0)
+            }
             text(
                 entry.value, value, secondary, x: width - inset - self.width(entry.value, value), middle: middle,
                 weight: dark ? 16 : 0)
@@ -528,6 +714,10 @@ let junk: [(icon: Icon, title: String, value: String)] = [
         let inside = half - 2 * pad, cards = Theme.Size.panel - 2 * Theme.Space.edge, copy: CGFloat = 56
         let step = Theme.Size.card + Theme.Space.gap, list = 4 * (Theme.Size.row + 2 * Theme.Space.compact + 1) - 1
 
+        // Under its words and across the whole tile, at the scale of the others.
+        let across = phone ? cards : cards * (width - 2 * pad) / inside
+        let themes = CGSize(width: across, height: phone ? Self.stackedThemes() : 248)
+
         // What's in each big tile: how wide and tall it is in the app, and how to draw it.
         let shows: [(title: String, detail: String, size: CGSize, draw: () -> Void)] = [
             (
@@ -540,7 +730,7 @@ let junk: [(icon: Icon, title: String, value: String)] = [
             ),
             (
                 "Free up space", "See what’s taking it up, then clear it", CGSize(width: cards, height: list),
-                { self.rows(width: cards) }
+                { self.rows(junk, width: cards) }
             ),
             (
                 "Clear the screen", "Hide Dock, menu bar and desktop icons",
@@ -556,26 +746,39 @@ let junk: [(icon: Icon, title: String, value: String)] = [
                 { self.order(width: cards) }
             ),
             (
-                "Theming", "Light, dark & toggle colors", CGSize(width: cards, height: 97 + step),
+                "Themes", "Glass, Mono & Dot", themes,
+                {
+                    self.themes(
+                        column: phone ? cards : (across - 2 * Theme.Space.edge) / 3, height: phone ? nil : themes.height)
+                }
+            ),
+            (
+                "Appearance", "Dark mode & toggle colors", CGSize(width: cards, height: 97 + step),
                 { self.appearance(width: cards) }
+            ),
+            (
+                "Open ports", "Peek at what’s running, then kill it", CGSize(width: cards, height: list),
+                { self.rows(ports, width: cards) }
             ),
         ]
         let frames = [
             CGRect(x: 0, y: 0, width: half, height: 612), CGRect(x: half + gap, y: 0, width: half, height: 252),
             CGRect(x: half + gap, y: 268, width: half, height: 344), CGRect(x: 0, y: 628, width: width, height: 270),
             CGRect(x: 0, y: 914, width: half, height: 252), CGRect(x: half + gap, y: 914, width: half, height: 252),
-            CGRect(x: 0, y: 1182, width: width, height: 270),
+            CGRect(x: 0, y: 1182, width: width, height: 384),
+            CGRect(x: 0, y: 1582, width: half, height: 344), CGRect(x: half + gap, y: 1582, width: half, height: 344),
         ]
         var y: CGFloat = 0
         for (show, frame) in zip(shows, frames) {
-            let scale = inside / show.size.width, tall = show.size.height * scale
+            let isAcross = show.size.width > Theme.Size.panel, room = isAcross ? width - 2 * pad : inside
+            let scale = room / show.size.width, tall = show.size.height * scale
             let tile = phone ? CGRect(x: 0, y: y, width: width, height: 2 * pad + copy + pad + tall) : frame
-            let isRow = !phone && tile.width == width
+            let isRow = !phone && tile.width == width && !isAcross
             surface(tile)
             words(
                 show.title, show.detail, large: true, x: tile.minX + pad,
                 y: isRow ? tile.midY - copy / 2 : tile.minY + pad)
-            at(tile.maxX - pad - inside, isRow ? tile.midY - tall / 2 : tile.maxY - pad - tall, scale: scale) {
+            at(tile.maxX - pad - room, isRow ? tile.midY - tall / 2 : tile.maxY - pad - tall, scale: scale) {
                 show.draw()
             }
             y = tile.maxY + gap
@@ -611,7 +814,7 @@ let junk: [(icon: Icon, title: String, value: String)] = [
 }
 
 let fonts = URL(filePath: CommandLine.arguments[1]), output = URL(filePath: CommandLine.arguments[2])
-for font in ["Geist", "GeistMono"] {
+for font in ["Geist", "GeistMono", "GeistPixel"] {
     CTFontManagerRegisterFontsForURL(fonts.appending(path: "\(font).ttf") as CFURL, .process, nil)
 }
 let pictures: [(String, (Picture, Bool) -> CGSize)] = [

@@ -20,9 +20,11 @@ struct SettingsPage: View {
                 ForEach(login.notices) { NoticeRow(notice: $0) }
                 if Updater.needsMove { NoticeRow(notice: Notice("Move Console to Applications to get updates")) }
             }
-            PanelSection(title: "Appearance", icon: .colorPalette) {
+            PanelSection(title: "Theming", icon: .colorPalette) {
                 RowCard {
                     ThemeRow()
+                    RowSeparator(icons: false)
+                    AppearanceRow()
                     RowSeparator(icons: false)
                     ToggleColorRow()
                 }

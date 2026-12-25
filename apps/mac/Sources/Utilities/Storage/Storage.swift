@@ -14,7 +14,7 @@ public final class Storage: Utility {
     /// Less than this isn't worth a click.
     private static let least: UInt64 = 1_000_000
 
-    private var free: UInt64?
+    private var disk: Disk?
     private var junk: [Junk: Junk.Reading] = [:]
     private var projects: [Project]?
     private var simulators: [Simulator]?
@@ -36,12 +36,15 @@ public final class Storage: Utility {
         [
             Meter(
                 icon: .storage, title: "Disk",
-                value: free.map { "\(Bytes.text($0, unit: .file)) free" } ?? Self.measuringText),
+                value: disk.map { "\(Bytes.text($0.free, unit: .file)) free" } ?? Self.measuringText,
+                share: disk?.usedShare),
             Meter(
                 icon: .broom, title: "Junk",
                 value: projects == nil
                     ? Self.measuringText
-                    : clearable < Self.least ? "Clean" : "\(Bytes.text(clearable, unit: .file)) to clean"),
+                    : clearable < Self.least ? "Clean" : "\(Bytes.text(clearable, unit: .file)) to clean",
+                short: projects == nil
+                    ? Self.measuringText : clearable < Self.least ? "Clean" : Bytes.text(clearable, unit: .file)),
         ]
     }
 
@@ -184,7 +187,7 @@ public final class Storage: Utility {
     }
 
     private func measure(projects includesProjects: Bool = true) async {
-        free = await Self.background { _ in Disk.free() }
+        disk = await Self.background { _ in Disk() }
         async let junk = Self.background { home in
             Dictionary(uniqueKeysWithValues: Junk.allCases.map { ($0, $0.read(in: home)) })
         }

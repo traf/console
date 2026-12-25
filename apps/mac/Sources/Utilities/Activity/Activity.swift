@@ -2,13 +2,14 @@ import AppKit
 import ConsoleKit
 import Observation
 
-/// What the Mac is busy with: memory and CPU at a glance, and which apps hold the most memory. Read-only,
-/// and it reads only while the panel is open.
+/// What the Mac is busy with: memory and CPU at a glance, which apps hold the most memory, and what runs on open
+/// ports. It reads only while the panel is open.
 @MainActor
 @Observable
 public final class Activity: Utility {
     public let name = "Activity"
     public let icon = Icon.analytics
+    private let ports = Ports()
     private var memoryUsed = System.memoryUsed()
     /// Nil until two readings after the panel opens, so the first number isn't an average since it last closed.
     private var load: Double?
@@ -29,11 +30,13 @@ public final class Activity: Utility {
     public init() {}
 
     public var meters: [Meter] {
-        [
+        let memory = Bytes.fraction(memoryUsed, of: System.memoryTotal, unit: .memory)
+        return [
             Meter(
-                icon: .chip, title: "Memory",
-                value: "\(Bytes.fraction(memoryUsed, of: System.memoryTotal, unit: .memory)) used"),
-            Meter(icon: .processor, title: "CPU", value: load.map { "\(Int(($0 * 100).rounded()))%" } ?? "…"),
+                icon: .chip, title: "Memory", value: "\(memory) used", short: memory,
+                share: Double(memoryUsed) / Double(System.memoryTotal)),
+            Meter(
+                icon: .processor, title: "CPU", value: load.map { "\(Int(($0 * 100).rounded()))%" } ?? "…", share: load),
         ]
     }
 
@@ -48,11 +51,13 @@ public final class Activity: Utility {
                         action: quittable.contains(app.id)
                             ? Action(Self.isSimulator(app) ? "Shut down" : "Quit") { [self] in quit(app) } : nil,
                         isBusy: quitting.contains(app.id))
-                })
-        ]
+                }),
+            ports.ranking,
+        ].compactMap(\.self)
     }
 
     public func panelDidOpen() {
+        ports.panelDidOpen()
         refresh?.cancel()
         load = nil
         ticks = System.Ticks.now()
@@ -67,6 +72,7 @@ public final class Activity: Utility {
     }
 
     public func panelDidClose() {
+        ports.panelDidClose()
         refresh?.cancel()
         refresh = nil
     }

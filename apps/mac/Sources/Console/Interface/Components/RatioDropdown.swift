@@ -9,6 +9,7 @@ extension Ratio: DropdownChoice {
 struct RatioDropdown: View {
     @Bindable var video: Video
     @State private var isOpen = false
+    @Environment(\.look) private var look
     @State private var hovering = false
 
     var body: some View {
@@ -16,11 +17,11 @@ struct RatioDropdown: View {
             isOpen.toggle()
         } label: {
             Badge(
-                width: Theme.Size.ratio, glass: hovering || isOpen ? Theme.Palette.glassOn : Theme.Palette.glass
+                width: Theme.Size.ratio, glass: hovering || isOpen ? look.glassOn : look.glass
             ) {
                 RatioLabel(ratio: video.ratio)
             }
-            .contentShape(Capsule())
+            .contentShape(look.chip)
         }
         .buttonStyle(Press())
         .pointerStyle(.link)

@@ -13,6 +13,7 @@ struct DropdownList: View {
     let pick: (Int) -> Void
     let close: () -> Void
     @State private var highlighted: Int?
+    @Environment(\.look) private var look
     @FocusState private var isFocused: Bool
 
     var height: CGFloat { CGFloat(choices.count) * Theme.Size.control + 2 * Theme.Space.tight }
@@ -21,7 +22,7 @@ struct DropdownList: View {
         VStack(spacing: 0) { ForEach(choices.indices, id: \.self) { option($0) } }
             .padding(Theme.Space.tight)
             .frame(width: Theme.Size.dropdown)
-            .glass(Theme.Palette.glassRaised, in: Theme.Shape.inset)
+            .glass(Theme.Palette.glassRaised, in: look.card)
             .focusable()
             .focusEffectDisabled()
             .focused($isFocused)
@@ -49,7 +50,7 @@ struct DropdownList: View {
             .foregroundStyle(isHighlighted || index == picked ? .primary : .secondary)
             .padding(.horizontal, Theme.Space.compact)
             .frame(height: Theme.Size.control)
-            .background(isHighlighted ? Theme.Palette.mark : .clear, in: Theme.Shape.nested)
+            .background(isHighlighted ? Theme.Palette.mark : .clear, in: look.nested)
             .contentShape(Rectangle())
         }
         .buttonStyle(Press())

@@ -26,7 +26,7 @@ extension EnvironmentValues {
 
 extension View {
     /// Fades a native control (a switch, a spinner) as it scrolls under the panel's header or out at the bottom.
-    /// `Root` fades its pages with a gradient mask, but AppKit-backed controls draw in their own layer, which a
+    /// `PageScroll` fades its page with a gradient mask, but AppKit-backed controls draw in their own layer, which a
     /// SwiftUI mask doesn't reach, so they set their own opacity from where they sit, along the same gradient.
     func edgeFade() -> some View { modifier(EdgeFade()) }
 }

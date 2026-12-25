@@ -4,6 +4,7 @@ import SwiftUI
 /// A status or problem line under a section, with its fix as a small button.
 struct NoticeRow: View {
     let notice: Notice
+    @Environment(\.look) private var look
 
     var body: some View {
         HStack(spacing: Theme.Space.compact) {
@@ -15,7 +16,8 @@ struct NoticeRow: View {
                 ActionButton(title: fix.title, action: fix.perform)
             }
         }
-        .padding(Theme.Space.compact)
-        .glass(Theme.Palette.glass, in: Theme.Shape.inset)
+        .padding(.vertical, Theme.Space.compact)
+        .padding(.horizontal, look == .glass ? Theme.Space.compact : Theme.Space.inset)
+        .glass(look.glass, in: look.card)
     }
 }

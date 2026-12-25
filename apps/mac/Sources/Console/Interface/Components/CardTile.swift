@@ -9,6 +9,7 @@ struct CardTile: View {
     @State private var hovering = false
     /// Clicked on, and the panel closes once it is.
     @State private var closing = false
+    @Environment(\.look) private var look
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -24,7 +25,7 @@ struct CardTile: View {
                     }
                 }
             }
-            .overlay(Sheen(position: sheen).clipShape(Theme.Shape.inset))
+            .overlay(Sheen(position: sheen).clipShape(look.card))
         }
         .buttonStyle(Press())
         .background { if let video = card.video { CardPlace(video: video) } }

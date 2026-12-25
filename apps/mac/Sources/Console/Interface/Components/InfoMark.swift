@@ -1,63 +1,30 @@
-import AppKit
 import ConsoleKit
 import SwiftUI
 
-/// A small info icon that explains, on hover, what a title can't: a native popover, quicker and easier to read than
-/// a tooltip. The first paragraph says what it is; the rest is quieter.
+/// A small info icon, or a badge such as "+5", that explains on hover what a row can't: a native popover,
+/// quicker and easier to read than a tooltip. The first paragraph says what it is; the rest is quieter.
 struct InfoMark: View {
     let text: String
+    var label: String?
     @State private var isShown = false
-    @State private var hover: Task<Void, Never>?
+    @Environment(\.look) private var look
 
     var body: some View {
-        Icon.circleInfo.square(Theme.Size.mark)
-            .foregroundStyle(isShown ? .secondary : .tertiary)
-            .padding(Theme.Space.tight)
-            .contentShape(Rectangle())
-            .background(InfoPopover(text: text, isShown: isShown))
-            .onHover { inside in
-                hover?.cancel()
-                guard inside else { return isShown = false }
-                hover = Task {
-                    try? await Task.sleep(for: Theme.Motion.hoverIntent)
-                    if !Task.isCancelled { isShown = true }
-                }
-            }
-            .padding(-Theme.Space.tight)
-            .onDisappear {
-                hover?.cancel()
-                isShown = false
-            }
+        mark
+            .hoverPopover(isShown: $isShown) { InfoText(text: text) }
+            .animation(Theme.Motion.hover, value: isShown)
             .accessibilityHidden(true)
     }
-}
 
-/// SwiftUI's own `popover` closes itself on any click and can take focus, which would close the panel. This one
-/// only follows the pointer, and clicks and scrolls pass through it.
-struct InfoPopover: NSViewRepresentable {
-    let text: String
-    let isShown: Bool
-
-    func makeCoordinator() -> NSPopover {
-        let popover = NSPopover()
-        popover.behavior = .applicationDefined
-        return popover
+    @ViewBuilder private var mark: some View {
+        if let label {
+            Badge(glass: isShown ? look.glassOn : look.glass) {
+                Text(label).font(Theme.Typeface.label).foregroundStyle(isShown ? .primary : .secondary)
+            }
+        } else {
+            Icon.circleInfo.square(Theme.Size.mark).foregroundStyle(isShown ? .secondary : .tertiary)
+        }
     }
-
-    func makeNSView(context: Context) -> NSView { NSView() }
-
-    func updateNSView(_ view: NSView, context: Context) {
-        let popover = context.coordinator
-        guard isShown, view.window != nil else { return popover.close() }
-        guard !popover.isShown else { return }
-        let content = NSHostingController(rootView: InfoText(text: text))
-        content.sizingOptions = .preferredContentSize
-        popover.contentViewController = content
-        popover.show(relativeTo: view.bounds, of: view, preferredEdge: .maxY)
-        content.view.window?.ignoresMouseEvents = true
-    }
-
-    static func dismantleNSView(_ view: NSView, coordinator: NSPopover) { coordinator.close() }
 }
 
 private struct InfoText: View {
