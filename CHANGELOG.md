@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Improved the slide back from settings & memory use
+- Improved scrolling, the slide back from settings & memory use
 
 ## 1.5.0
 
