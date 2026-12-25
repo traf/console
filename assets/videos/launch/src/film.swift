@@ -3,7 +3,8 @@ import SceneKit
 
 /// The whole film as a function of time, at 120 beats a minute. One laptop, one shot, no cuts, all from its menu bar.
 final class Film {
-    static let length = 24.5
+    /// The parts it's filmed in, by frame, and how many rays each point gets: more where the room shows.
+    static let shots: [(name: String, from: Int, to: Int, samples: Int)] = [("open", 0, 402, 2), ("lid", 402, 714, 7), ("desk", 714, 1470, 2)]
     let desk = Desk(), logo = load("logo")
     /// Clicks, by what they flip, and the lid. `morning` is when the display changes behind the closed lid.
     static let open = 2.5, stim = 4.5, plus = 6.5, override = 13.5, clear = 16.0, quit = 18.0, sweep = 20.0, away = 21.25, shutting = 7.7, closed = 8.5, morning = 9.4, opening = 10.3, opened = 11.5

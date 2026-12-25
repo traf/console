@@ -56,7 +56,9 @@ apps/
 scripts/                  Build, check and release. `panel.py` reads the cards from the code for the checks
 assets/                   Not part of any app
   readme/                 The README's pictures, and the code that draws them
-  launch-video/           The launch video, and the code that films it
+  videos/                 One folder per video, with the code that films it
+    launch/               The launch video, and the laptop, light & synth they all share
+    update-1/             What's new from 1.3 to 1.5
 ```
 
 Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities never import the app or each other.

@@ -1,11 +1,10 @@
 import AppKit
 import AVFoundation
 
-// See make.sh. It's one continuous shot, filmed in three parts. They're filmed clean and kept; words and sound go on at the end, so changing those is quick.
+// See make.sh. Each video is one continuous shot, filmed in the parts its film.swift lists. They're filmed clean and kept; words and sound go on at the end, so changing those is quick.
 setvbuf(stdout, nil, _IONBF, 0)
-for f in ["Geist", "GeistMono"] { CTFontManagerRegisterFontsForURL(home.appending(path: "../../apps/mac/Resources/Fonts/" + f + ".ttf") as CFURL, .process, nil) }
-let shots: [(name: String, from: Int, to: Int)] = [("open", 0, 402), ("lid", 402, 714), ("desk", 714, 1470)]
-let args = CommandLine.arguments, film = Film(), fps = 60.0, draft = args.contains("draft"), folder = home.appending(path: draft ? "build/draft" : "build/final")
+for f in ["Geist", "GeistMono"] { CTFontManagerRegisterFontsForURL(home.appending(path: "../../../apps/mac/Resources/Fonts/" + f + ".ttf") as CFURL, .process, nil) }
+let args = CommandLine.arguments, film = Film(), fps = 60.0, draft = args.contains("draft"), shots = Film.shots, folder = home.appending(path: draft ? "build/draft" : "build/final")
 try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
 func board(_ w: Int, _ h: Int) -> CGContext {
@@ -13,8 +12,8 @@ func board(_ w: Int, _ h: Int) -> CGContext {
     c.setShouldSmoothFonts(false); c.interpolationQuality = .high; return c
 }
 func shoot(_ tracer: Tracer, _ n: Int, _ c: CGContext) {
-    let t = Double(n) / fps, lid = shots[1].from..<shots[1].to ~= n, subs = draft ? 8 : 32
-    _ = tracer.frame(n, subs: subs, samples: draft ? 1 : lid ? 7 : 2) { film.pose(t + $0 * 0.5 / fps) }; tracer.copy(to: c)
+    let t = Double(n) / fps, rays = shots.first { $0.from..<$0.to ~= n }!.samples, subs = draft ? 8 : 32
+    _ = tracer.frame(n, subs: subs, samples: draft ? 1 : rays) { film.pose(t + $0 * 0.5 / fps) }; tracer.copy(to: c)
 }
 /// Writes frames to a file as they're drawn.
 final class Tape {

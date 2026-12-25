@@ -24,7 +24,7 @@ final class Tracer {
             let r = SCNRenderer(device: dev, options: nil), n = SCNNode(), c = SCNCamera(); c.usesOrthographicProjection = true; c.orthographicScale = half; c.zNear = 1; c.zFar = 2000; n.camera = c; n.position = SCNVector3(x, y, 1000)
             desk.scene.rootNode.addChildNode(n); r.scene = desk.scene; r.pointOfView = n; r.autoenablesDefaultLighting = false; return r }
         tight = eye(-82, -30, 320); loose = eye(-518, -201, 491)
-        let lib = try! dev.makeLibrary(source: String(contentsOf: home.appending(path: "src/trace.metal"), encoding: .utf8), options: nil), pipe = { (n: String) in try! dev.makeComputePipelineState(function: lib.makeFunction(name: n)!) }
+        let lib = try! dev.makeLibrary(source: String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "trace.metal"), encoding: .utf8), options: nil), pipe = { (n: String) in try! dev.makeComputePipelineState(function: lib.makeFunction(name: n)!) }
         trace = pipe("trace"); settle = pipe("settle"); smoothing = pipe("smooth"); combine = pipe("combine"); develop = pipe("develop")
         let make = { (w: Int, h: Int, f: MTLPixelFormat, mips: Bool, samples: Int) -> MTLTexture in
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: f, width: w, height: h, mipmapped: mips); d.usage = [.shaderRead, .shaderWrite, .renderTarget]; if f == .bgra8Unorm_srgb { d.usage = [.shaderRead, .renderTarget] }; d.storageMode = .private

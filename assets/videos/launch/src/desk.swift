@@ -150,10 +150,3 @@ final class Desk {
     func time(_ s: String) { guard s != now else { return }; now = s; clock.set(canvas(170, 18, 12) { c in c.textPosition = CGPoint(x: 0, y: 5); CTLineDraw(line(s, Desk.system(.medium), gray(0.92)), c) }) }
     func badge(_ i: Int) { icon.set(icons[i]) }
 }
-extension CGImage {
-    /// Its alpha as a mask.
-    var alpha: CGImage {
-        let c = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)!
-        c.draw(self, in: CGRect(x: 0, y: 0, width: width, height: height)); return c.makeImage()!
-    }
-}

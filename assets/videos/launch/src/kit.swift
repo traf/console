@@ -46,6 +46,13 @@ func forLight(_ i: CGImage) -> CGImage {
     for k in 0..<w * h { let q = px + k * 4, a = Int(q[3]); if a == 0 || a == 255 { continue }; let top = Int(max(q[0], q[1], q[2])), b = Int(table[a << 8 | min(255, top * 255 / a)]); for j in 0..<3 { q[j] = UInt8(min(b, Int(q[j]) * b / a)) }; q[3] = UInt8(b) }
     return c.makeImage()!
 }
+extension CGImage {
+    /// Its alpha as a mask.
+    var alpha: CGImage {
+        let c = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)!
+        c.draw(self, in: CGRect(x: 0, y: 0, width: width, height: height)); return c.makeImage()!
+    }
+}
 func gray(_ v: CGFloat, _ a: CGFloat = 1) -> CGColor { CGColor(srgbRed: v, green: v, blue: v, alpha: a) }
 func color(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColor { CGColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: a) }
 func round(_ r: CGRect, _ k: CGFloat) -> CGPath { CGPath(roundedRect: r, cornerWidth: k, cornerHeight: k, transform: nil) }
