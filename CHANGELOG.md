@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.6.0
+
 - Improved scrolling, the slide back from settings & memory use
 
 ## 1.5.0
