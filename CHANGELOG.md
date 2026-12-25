@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.5.0
+
 - Added open ports to Activity, to see what's on each & kill it
 - Added Peek to preview a port's page, idea by [ALVSR7](https://github.com/ALVSR7)
 - Added Mono theme, with square cards & switches
