@@ -11,12 +11,13 @@ struct UtilitySection: View {
         PanelSection(title: utility.name, icon: utility.icon, sections: sections) {
             if !utility.meters.isEmpty {
                 CardGrid(columns: utility.meters.count) { ForEach(utility.meters) { MeterTile(meter: $0) } }
+                    .stillOutOfSight()
             }
             ForEach(utility.rankings) { ranking in
-                RowCard { RankingRows(ranking: ranking) }
+                RowCard { RankingRows(ranking: ranking) }.stillOutOfSight()
             }
             if !utility.cards.isEmpty {
-                CardGrid { ForEach(utility.cards) { CardTile(card: $0) } }
+                CardGrid { ForEach(utility.cards) { CardTile(card: $0) } }.stillOutOfSight()
             }
             ForEach(utility.notices) { NoticeRow(notice: $0) }
         }

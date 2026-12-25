@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improved memory use: readings out of sight no longer animate
+
 ## 1.5.0
 
 - Added open ports to Activity, to see what's on each & kill it
