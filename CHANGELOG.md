@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improved scrolling, the slide back from settings & memory use
+
 ## 1.5.0
 
 - Added open ports to Activity, to see what's on each & kill it

@@ -10,7 +10,7 @@ struct ItemsPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.gap) {
             if let items = entry.items, !items.entries.isEmpty {
-                RowCard { RankingRows(ranking: items) }
+                RowCard { RankingRows(ranking: items) }.stillOutOfSight()
             } else {
                 RowCard { Row(title: Self.empty) { EmptyView() } }
             }

@@ -20,10 +20,6 @@ enum BottomFade {
         }, startPoint: .bottom, endPoint: .top)
 }
 
-extension EnvironmentValues {
-    @Entry var bottomFade = Theme.Space.edge
-}
-
 extension View {
     /// Fades a native control (a switch, a spinner) as it scrolls under the panel's header or out at the bottom.
     /// `PageScroll` fades its page with a gradient mask, but AppKit-backed controls draw in their own layer, which a
@@ -33,12 +29,13 @@ extension View {
 
 private struct EdgeFade: ViewModifier {
     @State private var opacity = 1.0
-    @Environment(\.bottomFade) private var bottomFade
+    @Environment(\.page) private var page
 
     func body(content: Content) -> some View {
+        let bottomFade = page?.bottomFade ?? Theme.Space.edge
         content
             .opacity(opacity)
-            .onGeometryChange(for: Double.self) { [bottomFade] proxy in
+            .onGeometryChange(for: Double.self) { proxy in
                 guard let viewport = proxy.bounds(of: .scrollView) else { return 1 }
                 // Measured from below the header, where the content starts; the fade runs from the panel's top edge.
                 let y = proxy.frame(in: .scrollView).midY

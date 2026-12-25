@@ -18,6 +18,7 @@ public final class Activity: Utility {
     @ObservationIgnored private var refresh: Task<Void, Never>?
     @ObservationIgnored private var icons: [String: NSImage] = [:]
     @ObservationIgnored private var identifiers: [String: String] = [:]
+    @ObservationIgnored private var names: [String: String] = [:]
     /// Apps asked to quit, until they leave the list or the wait runs out.
     private var quitting: Set<String> = []
     /// Which listed apps may be quit, worked out with each reading rather than on every redraw.
@@ -46,7 +47,7 @@ public final class Activity: Utility {
                 title: "Memory by app", length: Self.topApps,
                 entries: apps.prefix(Self.topApps).map { app in
                     Ranking.Entry(
-                        id: app.id, glyph: .app(icon(for: app.path)), title: Self.displayName(app.path),
+                        id: app.id, glyph: .app(icon(for: app.path)), title: name(for: app.path),
                         value: Bytes.text(app.bytes, unit: .memory),
                         action: quittable.contains(app.id)
                             ? Action(Self.isSimulator(app) ? "Shut down" : "Quit") { [self] in quit(app) } : nil,
@@ -58,6 +59,8 @@ public final class Activity: Utility {
 
     public func panelDidOpen() {
         ports.panelDidOpen()
+        // An app can take a new name with an update.
+        names = [:]
         refresh?.cancel()
         load = nil
         ticks = System.Ticks.now()
@@ -91,14 +94,17 @@ public final class Activity: Utility {
     private func sample() async {
         let earlier = ticks
         let reading = await Task.detached(priority: .utility) {
-            (memory: System.memoryUsed(), ticks: System.Ticks.now(), apps: AppMemory.sample())
+            (
+                memory: System.memoryUsed(), ticks: System.Ticks.now(), apps: AppMemory.sample(),
+                inDock: Quit.appsInDock
+            )
         }.value
         guard !Task.isCancelled else { return }
         memoryUsed = reading.memory
         load = reading.ticks.load(since: earlier)
         ticks = reading.ticks
         // Parts of macOS are left out: there's nothing the user can do about them.
-        let inDock = Quit.appsInDock
+        let inDock = reading.inDock
         apps = AppMemory.grouped(
             reading.apps.filter { !Quit.isPartOfMacOS($0.path, inDock: inDock) }, id: identifier)
         quittable = Set(
@@ -138,6 +144,13 @@ public final class Activity: Utility {
     private static func hasArtwork(_ path: String) -> Bool {
         let info = Bundle(path: path)?.infoDictionary
         return info?["CFBundleIconFile"] != nil || info?["CFBundleIconName"] != nil
+    }
+
+    private func name(for path: String) -> String {
+        if let name = names[path] { return name }
+        let name = Self.displayName(path)
+        names[path] = name
+        return name
     }
 
     /// The name the app gives itself, so a bundle on disk called claude.app reads as Claude Code.

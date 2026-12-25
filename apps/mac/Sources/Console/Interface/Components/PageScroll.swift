@@ -15,7 +15,7 @@ struct PageScroll<Content: View>: View {
     let resize: (CGFloat) -> Void
     var didScroll: (Sections.Reading) -> Void = { _ in }
     @ViewBuilder var content: Content
-    @State private var bottomFade = Theme.Space.edge
+    @State private var page = PageState()
 
     var body: some View {
         ScrollView {
@@ -26,8 +26,7 @@ struct PageScroll<Content: View>: View {
                 } action: {
                     resize($0)
                 }
-                .environment(\.isPageShowing, isShowing)
-                .environment(\.bottomFade, bottomFade)
+                .environment(\.page, page)
         }
         .contentMargins(.top, Theme.Size.header, for: .scrollContent)
         .scrollPosition($position)
@@ -39,7 +38,8 @@ struct PageScroll<Content: View>: View {
                 height: $0.containerSize.height)
         } action: { _, reading in
             didScroll(reading)
-            bottomFade = BottomFade.height(left: reading.end - reading.offset)
+            let fade = BottomFade.height(left: reading.end - reading.offset)
+            if page.bottomFade != fade { page.bottomFade = fade }
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.never)
@@ -49,11 +49,12 @@ struct PageScroll<Content: View>: View {
                 LinearGradient(colors: [.clear, Theme.Palette.mask], startPoint: .top, endPoint: .bottom)
                     .frame(height: Theme.Size.header)
                 Theme.Palette.mask
-                BottomFade.gradient.frame(height: bottomFade)
+                BottomFade.gradient.frame(height: page.bottomFade)
             }
         }
         .offset(x: isShowing ? 0 : away)
         .allowsHitTesting(isShowing)
         .animation(Theme.Motion.page, value: isShowing)
+        .onChange(of: isShowing, initial: true) { page.isShowing = isShowing }
     }
 }
