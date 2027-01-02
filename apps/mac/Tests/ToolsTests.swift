@@ -32,7 +32,11 @@ struct ToolsTests {
             fail = failed
         }
         func prepare() { preparations += 1 }
-        nonisolated func stop(_ session: AVCaptureSession) async { await stop() }
+        @MainActor var onStop: (@MainActor @Sendable () -> Void)?
+        nonisolated func stop(_ session: AVCaptureSession) async {
+            await stop()
+            await onStop?()
+        }
         private func stop() { isRunning = false }
     }
 
@@ -134,13 +138,12 @@ struct ToolsTests {
     @Test func staysClosedWhenClosedBetweenTries() async throws {
         let feed = FakeFeed(failures: .max), tools = tools(feed)
         let video = try #require(tools.cards.first?.video)
+        // The moment the first try has failed, however busy the Mac is.
+        feed.onStop = { video.end() }
         tools.cards[0].toggle()
-        await wait { await feed.starts == 1 }
-        tools.cards[0].toggle()
-        video.end()
-        let starts = await feed.starts
-        try await Task.sleep(for: .milliseconds(700))
-        #expect(await feed.starts == starts)
+        await wait { await feed.starts == 1 && !video.isOpen }
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(await feed.starts == 1)
         #expect(tools.notices.isEmpty)
     }
 
