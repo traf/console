@@ -87,7 +87,7 @@ Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities n
 **A feature:**
 1. Make `apps/mac/Sources/Utilities/<Name>/` with a public `@MainActor @Observable` class conforming to `Utility`
 2. Add its target in `apps/mac/Package.swift`, and to the `Console` target's dependencies
-3. Add an instance to `Console.utilities`, in panel order. Its name is what `Sections` remembers its place by, so renaming it moves it back
+3. Add an instance to `Console.utilities`, in panel order. Its name is what `SectionOrder` remembers its place by, and whether it's hidden, so renaming it moves it back and shows it
 4. Follow **Keeping the README in sync**
 
 **An app-wide option:** add a row to the section of `SettingsPage` it belongs in, one line, with its control on the right: a native switch, or `DropdownRow` for a few choices

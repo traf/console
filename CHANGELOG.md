@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added apps left running in background to Activity, with a button to quit them
+- Added settings to hide & reorder sections
 
 ## 1.6.0
 

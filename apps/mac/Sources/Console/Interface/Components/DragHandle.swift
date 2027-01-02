@@ -18,6 +18,16 @@ struct DragHandle: View {
     }
 }
 
+extension View {
+    /// The same for VoiceOver.
+    func moveActions(_ name: String, in sections: Sections?) -> some View {
+        accessibilityActions {
+            if let sections, sections.canMove(name, by: -1) { Button("Move up") { sections.move(name, by: -1) } }
+            if let sections, sections.canMove(name, by: 1) { Button("Move down") { sections.move(name, by: 1) } }
+        }
+    }
+}
+
 /// The part that takes the pointer. It's a view of macOS's own because SwiftUI's hand goes back to the arrow
 /// whenever the panel redraws, and so do macOS's cursor rects. Setting it on every move is what holds.
 private struct Grip: NSViewRepresentable {

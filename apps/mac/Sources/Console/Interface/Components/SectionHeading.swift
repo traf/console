@@ -22,9 +22,6 @@ struct SectionHeading: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isHeader)
-        .accessibilityActions {
-            if let sections, sections.canMove(title, by: -1) { Button("Move up") { sections.move(title, by: -1) } }
-            if let sections, sections.canMove(title, by: 1) { Button("Move down") { sections.move(title, by: 1) } }
-        }
+        .moveActions(title, in: sections)
     }
 }

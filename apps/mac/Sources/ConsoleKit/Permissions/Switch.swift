@@ -21,13 +21,14 @@ public final class Switch {
     private enum State: String { case off, waiting, on }
 
     private let key: String
+    @ObservationIgnored private let defaults: UserDefaults
     private let turnOn: Change
     private let turnOff: Change
     private let abandon: Change
     private let resume: Change
     private let read: (@MainActor () async -> Bool)?
     private let access: PermissionRequest?
-    private var state: State { didSet { UserDefaults.standard.set(state.rawValue, forKey: key) } }
+    private var state: State { didSet { defaults.set(state.rawValue, forKey: key) } }
     /// Where a change under way is heading, so the switch moves at once.
     private var target: Bool?
     private var error: String?
@@ -47,19 +48,22 @@ public final class Switch {
     ///   - abandon: Undoes what `turnOn` started when the user stops waiting for the permission.
     ///   - resume: Runs at launch when it was left on, for anything that has to run while Console does.
     ///   - read: What macOS has now, for settings that can change outside Console.
+    ///   - defaults: Where its state is saved.
     public init(
         id: String, startsOn: Bool = false, permission: Permission? = nil, turnOn: @escaping Change,
         turnOff: @escaping Change,
-        abandon: @escaping Change = {}, resume: @escaping Change = {}, read: (@MainActor () async -> Bool)? = nil
+        abandon: @escaping Change = {}, resume: @escaping Change = {}, read: (@MainActor () async -> Bool)? = nil,
+        defaults: UserDefaults = .standard
     ) {
         key = "switch.\(id)"
+        self.defaults = defaults
         self.turnOn = turnOn
         self.turnOff = turnOff
         self.abandon = abandon
         self.resume = resume
         self.read = read
         access = permission.map(PermissionRequest.init)
-        state = UserDefaults.standard.string(forKey: key).flatMap(State.init) ?? (startsOn ? .on : .off)
+        state = defaults.string(forKey: key).flatMap(State.init) ?? (startsOn ? .on : .off)
         switch state {
         case .off: break
         case .waiting: access?.wait(then: start)

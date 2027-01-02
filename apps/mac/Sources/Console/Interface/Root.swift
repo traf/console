@@ -22,8 +22,9 @@ struct Root: View {
     @State private var side = Page.settings
     @State private var homeHeight: CGFloat = 0
     @State private var sideHeight: CGFloat = 0
-    @State private var sideScroll = ScrollPosition(edge: .top)
     @State private var sections: Sections
+    /// The same ones as rows in settings, with the scrolling of the page beside home.
+    @State private var rows: Sections
 
     init(utilities: [any Utility], login: Login, updater: Updater, guide: Guide, hotkey: Hotkey) {
         self.utilities = utilities
@@ -31,7 +32,9 @@ struct Root: View {
         self.updater = updater
         self.guide = guide
         self.hotkey = hotkey
-        _sections = State(initialValue: Sections(utilities.map(\.name)))
+        let order = SectionOrder(utilities.map(\.name))
+        _sections = State(initialValue: Sections(order))
+        _rows = State(initialValue: Sections(order, gap: Theme.Size.line, includesHidden: true))
     }
 
     private var panelHeight: CGFloat { min(Theme.Size.header + pageHeight, Theme.Size.panelMaxHeight) }
@@ -46,12 +49,12 @@ struct Root: View {
                 position: $sections.scroll, isShowing: page == .home, away: -Theme.Size.panel,
                 resize: { resize($homeHeight, to: $0) }, didScroll: sections.didScroll
             ) {
-                HomePage(utilities: utilities, sections: sections)
+                HomePage(utilities: utilities, sections: sections) { open(.settings) }
                     .environment(\.openItems, OpenItems { open(.items($0)) })
             }
             PageScroll(
-                position: $sideScroll, isShowing: page != .home, away: Theme.Size.panel,
-                resize: { resize($sideHeight, to: $0) }
+                position: $rows.scroll, isShowing: page != .home, away: Theme.Size.panel,
+                resize: { resize($sideHeight, to: $0) }, didScroll: rows.didScroll
             ) { sidePage }
         }
         .overlay(alignment: .top) {
@@ -68,12 +71,12 @@ struct Root: View {
             guide.closePanel = { dismiss() }
             Task { await login.refresh() }
             updater.panelDidOpen()
-            utilities.forEach { $0.panelDidOpen() }
+            for utility in utilities where sections.names.contains(utility.name) { utility.panelDidOpen() }
         }
         .onDisappear {
             guide.closePanel = nil
             updater.panelDidClose()
-            utilities.forEach { $0.panelDidClose() }
+            for utility in utilities where sections.names.contains(utility.name) { utility.panelDidClose() }
         }
     }
 
@@ -94,7 +97,7 @@ struct Root: View {
                         ?? [])
             }
         } else {
-            SettingsPage(login: login, updater: updater, hotkey: hotkey)
+            SettingsPage(login: login, updater: updater, hotkey: hotkey, sections: rows)
         }
     }
 
@@ -106,7 +109,7 @@ struct Root: View {
     private func open(_ next: Page) {
         if next != .home {
             side = next
-            sideScroll.scrollTo(edge: .top)
+            rows.scroll.scrollTo(edge: .top)
         }
         page = next
     }

@@ -3,7 +3,7 @@ import Testing
 
 @testable import Console
 
-/// The order of the panel's sections, kept in made-up settings.
+/// The order of the panel's sections and which show, kept in made-up settings.
 @MainActor
 final class SectionsTests {
     private let id = "SectionsTests.\(UUID().uuidString)"
@@ -12,7 +12,7 @@ final class SectionsTests {
     deinit { UserDefaults.standard.removePersistentDomain(forName: id) }
 
     private func sections() -> Sections {
-        let sections = Sections(names, defaults: defaults)
+        let sections = Sections(SectionOrder(names, defaults: defaults))
         for name in names { sections.measure(name, height: 100) }
         sections.didScroll(.init(offset: 0, end: 0, height: 520))
         return sections
@@ -57,11 +57,67 @@ final class SectionsTests {
         #expect(self.sections().names == sections.names)
     }
 
+    /// Its switch changes in a task of its own.
+    private func flip(_ name: String, in sections: Sections) async throws {
+        let order = sections.order, before = order.isShown(name)
+        order.card(name)?.toggle()
+        for _ in 0..<100 where order.isShown(name) == before { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(order.isShown(name) != before)
+    }
+
+    @Test func aHiddenSectionStaysHiddenAndComesBackInPlace() async throws {
+        let first = sections()
+        #expect(first.names == names)
+        try await flip("Tools", in: first)
+        #expect(first.names == ["Power", "Interface", "Storage"])
+        let second = sections()
+        #expect(second.names == ["Power", "Interface", "Storage"])
+        try await flip("Tools", in: second)
+        #expect(second.names == names)
+    }
+
+    @Test func movingPassesOverHiddenSections() async throws {
+        let sections = sections()
+        try await flip("Tools", in: sections)
+        #expect(sections.canMove("Interface", by: -1))
+        sections.move("Interface", by: -1)
+        #expect(sections.names == ["Interface", "Power", "Storage"])
+        #expect(!sections.canMove("Interface", by: -1))
+        #expect(sections.order.names == ["Interface", "Tools", "Power", "Storage"])
+    }
+
+    @Test func draggingLeavesNoRoomForHiddenSections() async throws {
+        let sections = sections()
+        try await flip("Tools", in: sections)
+        // Power is 100 tall and a section's gap below it, so the next one starts at 124.
+        sections.drag("Interface", from: 124, to: 60)
+        #expect(sections.lifted?.top == 60)
+        #expect(sections.names == ["Interface", "Power", "Storage"])
+        sections.drop()
+        #expect(self.sections().order.names == ["Interface", "Tools", "Power", "Storage"])
+    }
+
+    @Test func movingARowInSettingsMovesTheSection() async throws {
+        let panel = sections()
+        try await flip("Tools", in: panel)
+        let rows = Sections(panel.order, gap: 1, includesHidden: true)
+        for name in names { rows.measure(name, height: 48) }
+        #expect(rows.names == names)
+        // Hidden ones can be moved too. Rows are 48 tall and 1 apart, so the second starts at 49.
+        rows.drag("Tools", from: 60, to: 160)
+        #expect(rows.lifted?.top == 149)
+        #expect(rows.names == ["Power", "Interface", "Storage", "Tools"])
+        rows.drop()
+        rows.move("Storage", by: -1)
+        #expect(panel.names == ["Power", "Storage", "Interface"])
+        #expect(sections().order.names == ["Power", "Storage", "Interface", "Tools"])
+    }
+
     @Test func newSectionsGoWhereTheyBelongAndOldOnesGo() {
-        #expect(Sections.merge([], with: names) == names)
+        #expect(SectionOrder.merge([], with: names) == names)
         #expect(
-            Sections.merge(["Storage", "Gone", "Interface", "Power"], with: names)
+            SectionOrder.merge(["Storage", "Gone", "Interface", "Power"], with: names)
                 == ["Storage", "Interface", "Power", "Tools"])
-        #expect(Sections.merge(["Storage", "Tools"], with: names) == ["Power", "Storage", "Tools", "Interface"])
+        #expect(SectionOrder.merge(["Storage", "Tools"], with: names) == ["Power", "Storage", "Tools", "Interface"])
     }
 }
