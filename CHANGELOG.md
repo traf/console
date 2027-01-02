@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.7.0
+
 - Added phone control for Stim & Stim+, even with the lid closed
 - Added quitting apps left running in the background, by [ALVSR7](https://github.com/ALVSR7)
 - Added hiding & reordering sections in settings, by [ALVSR7](https://github.com/ALVSR7)
