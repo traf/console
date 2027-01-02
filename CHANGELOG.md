@@ -2,8 +2,14 @@
 
 ## Unreleased
 
-- Added apps left running in background to Activity, with a button to quit them
-- Added settings to hide & reorder sections
+- Added phone control for Stim & Stim+, even with the lid closed
+- Added quitting apps left running in the background, by [ALVSR7](https://github.com/ALVSR7)
+- Added hiding & reordering sections in settings, by [ALVSR7](https://github.com/ALVSR7)
+- Added AI usage section with Claude & Codex plan limits, by [Satyamaaan](https://github.com/Satyamaaan)
+- Improved the panel background, solid at the top & fading below
+- Fixed switches flipping back when clicked as the panel opens, by [Satyamaaan](https://github.com/Satyamaaan)
+- Fixed Stim turning off when Stim+ can’t start
+- Fixed your Mac staying awake when Stim+ turns off with the lid closed
 
 ## 1.6.0
 

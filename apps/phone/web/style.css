@@ -1,0 +1,196 @@
+/* The panel, on a phone. Every value is one of its tokens, in `theme.css`; here is only where each goes. What's left as a number
+   is about the phone itself: how large a finger is, and where its edges are. */
+
+@font-face { font-family: "Geist"; src: url("/fonts/Geist.ttf"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono.ttf"); font-weight: 100 900; font-display: swap; }
+
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+/* `Appearance`. System is the phone's own. */
+:root { color-scheme: light dark; }
+:root[data-appearance="light"] { color-scheme: light; }
+:root[data-appearance="dark"] { color-scheme: dark; }
+
+html {
+  --finger: 44px;
+  --top: env(safe-area-inset-top);
+  height: 100%;
+  background: var(--panel-top);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: var(--text);
+  font: var(--font-title), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+body:not([data-ready]) { visibility: hidden; }
+
+button { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+
+/* `Backdrop` and the panel's glass over it */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(var(--panel-top) var(--panel-solid), var(--panel-bottom)) var(--backdrop);
+}
+
+/* `Header` */
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--compact);
+  height: calc(var(--top) + var(--edge) * 2 + var(--control));
+  padding: calc(var(--top) + var(--edge)) max(var(--edge), env(safe-area-inset-right)) var(--edge) max(var(--edge), env(safe-area-inset-left));
+}
+header h1 { font: var(--font-title), system-ui, sans-serif; margin-inline-end: auto; }
+.badge {
+  color: var(--text-secondary);
+  font: var(--font-label), monospace;
+  transition: opacity var(--time-page);
+}
+.badge:empty { opacity: 0; }
+
+/* `PageScroll` */
+.page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: calc(var(--top) + var(--header)) max(var(--edge), env(safe-area-inset-right)) max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  mask-image: linear-gradient(transparent var(--top), #000 calc(var(--top) + var(--header)));
+}
+.page::-webkit-scrollbar { display: none; }
+/* How it was, until the Mac says how it is. */
+[data-live="false"] .content { opacity: var(--disabled); pointer-events: none; }
+.content { display: flex; flex-direction: column; gap: var(--gap); transition: opacity var(--time-page); }
+
+#welcome { align-items: center; justify-content: center; text-align: center; }
+#welcome > div { display: grid; justify-items: center; gap: var(--compact); max-width: var(--info); }
+#welcome h2 { margin-block-start: var(--compact); font: var(--font-step), system-ui, sans-serif; }
+
+/* `glass(_:in:)`: a fill, and an edge that's lit from above */
+.surface {
+  position: relative;
+  border-radius: var(--radius);
+  background: linear-gradient(var(--glass-top), var(--glass-bottom));
+}
+.surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: var(--line);
+  border-radius: inherit;
+  background: linear-gradient(var(--glass-edge-top), var(--glass-edge-bottom));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.surface[aria-checked="true"] { background: linear-gradient(var(--glass-on-top), var(--glass-on-bottom)); }
+
+/* `CardGrid` & `Tile` */
+/* One above the other, or side by side when the phone is. */
+.grid { display: grid; gap: var(--gap); }
+@media (orientation: landscape) { .grid { grid-auto-flow: column; grid-auto-columns: 1fr; } }
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* Everything on it, larger together. */
+  zoom: 1.5;
+  height: var(--card);
+  padding: var(--inset);
+  overflow: hidden;
+  white-space: nowrap;
+  transition: scale var(--time-press) ease-out;
+}
+.tile:active, .chip:active { scale: var(--press-scale); }
+.top { display: flex; align-items: center; justify-content: space-between; height: var(--card-icon); }
+.words { display: grid; gap: var(--lines); }
+.words > * { overflow: hidden; text-overflow: ellipsis; }
+.tile .art { color: var(--text-secondary); transition: color var(--time-toggle) var(--ease-toggle); }
+.tile[aria-checked="true"] .art { color: var(--text); }
+
+/* `Name` */
+.name { font: var(--font-name), system-ui, sans-serif; letter-spacing: var(--tracking); text-transform: var(--case); }
+.words .detail { font: var(--font-about), system-ui, sans-serif; }
+.detail { color: var(--text-secondary); font: var(--font-detail), system-ui, sans-serif; }
+
+/* `Sheen` */
+.sheen {
+  position: absolute;
+  inset: -100% auto auto 0;
+  width: var(--sheen-width);
+  height: var(--sheen-height);
+  background: linear-gradient(90deg, transparent, var(--sheen), transparent);
+  transform: translateX(-150%) rotate(var(--sheen-angle));
+  pointer-events: none;
+}
+.sweeping .sheen { animation: sweep var(--time-sweep) ease-out; }
+@keyframes sweep { to { transform: translateX(175%) rotate(var(--sheen-angle)); } }
+
+/* `CardSwitch` */
+.switch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  padding: calc((var(--switch-height) - var(--switch-knob-height)) / 2);
+  border-radius: var(--radius-switch);
+  background: var(--switch-off);
+  mask: var(--switch-mask) center / 100% 100%;
+  transition: background var(--time-toggle) var(--ease-toggle);
+}
+.knob {
+  width: var(--switch-knob-width);
+  height: var(--switch-knob-height);
+  border-radius: var(--radius-switch);
+  background: var(--knob-off);
+  mask: var(--knob-mask) center / 100% 100%;
+  transition: transform var(--time-knob) var(--ease-knob), background var(--time-toggle) var(--ease-toggle);
+}
+[aria-checked="true"] .switch { background: color-mix(in srgb, var(--tint) var(--switch-on), transparent); }
+[aria-checked="true"] .knob { background: var(--knob-on); transform: translateX(calc(var(--switch-width) - var(--switch-knob-width) - var(--switch-height) + var(--switch-knob-height))); }
+
+/* `NoticeRow` & `ActionButton` */
+.notice { display: flex; align-items: center; gap: var(--compact); padding: var(--compact) var(--inset); color: var(--text-secondary); }
+.notice .detail { flex: 1; }
+/* Easier to hit than it looks. */
+.chip::after { content: ""; position: absolute; inset: calc((100% - var(--finger)) / 2); }
+.chip {
+  position: relative;
+  height: var(--chip);
+  padding-inline: var(--compact);
+  border-radius: var(--radius-chip);
+  background: var(--text);
+  color: var(--on-text);
+  font: var(--font-label), monospace;
+}
+
+/* `Icon` */
+.art { flex: none; display: inline-block; background: currentColor; mask: var(--art) center / contain no-repeat; }
+.art.icon { width: var(--icon); height: var(--icon); }
+.tile .art { width: var(--card-icon); height: var(--card-icon); }
+.art.mark { width: var(--mark); height: var(--mark); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0s !important; animation: none !important; }
+}

@@ -20,16 +20,20 @@ struct AutohideTests {
             read: { [mac] in mac.isHidden })
     }
     private func settle(_ time: Duration = .milliseconds(100)) async { try? await Task.sleep(for: time) }
+    /// Until it's done, since a click while it's busy is ignored.
+    private func toggle(_ autohide: Autohide) async {
+        autohide.card.toggle()
+        await settle()
+        for _ in 0..<100 where autohide.card.isBusy { await settle(.milliseconds(20)) }
+    }
     private func cleanUp() { UserDefaults.standard.removeObject(forKey: "switch.\(id)") }
 
     @Test func hidesAndComesBack() async {
         defer { cleanUp() }
         let autohide = autohide()
-        autohide.card.toggle()
-        await settle()
+        await toggle(autohide)
         #expect(mac.isHidden && autohide.card.isOn)
-        autohide.card.toggle()
-        await settle()
+        await toggle(autohide)
         #expect(!mac.isHidden && !autohide.card.isOn)
     }
 
@@ -37,8 +41,7 @@ struct AutohideTests {
         defer { cleanUp() }
         mac.listens = false
         let autohide = autohide()
-        autohide.card.toggle()
-        await settle(.milliseconds(1400))
+        await toggle(autohide)
         #expect(!autohide.card.isOn)
         #expect(autohide.notices.count == 1)
     }

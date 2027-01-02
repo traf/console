@@ -16,6 +16,7 @@ struct PageScroll<Content: View>: View {
     var didScroll: (Sections.Reading) -> Void = { _ in }
     @ViewBuilder var content: Content
     @State private var page = PageState()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
@@ -54,6 +55,9 @@ struct PageScroll<Content: View>: View {
         }
         .offset(x: isShowing ? 0 : away)
         .allowsHitTesting(isShowing)
+        // For people who prefer less motion it's in place at once, and fades in.
+        .animation(reduceMotion ? nil : Theme.Motion.page, value: isShowing)
+        .opacity(reduceMotion && !isShowing ? 0 : 1)
         .animation(Theme.Motion.page, value: isShowing)
         .onChange(of: isShowing, initial: true) { page.isShowing = isShowing }
     }

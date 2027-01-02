@@ -40,7 +40,7 @@ final class Sections {
     }
 
     /// The names of the ones here, in order.
-    var names: [String] { includesHidden ? order.names : order.shown }
+    var names: [String] { includesHidden ? order.listed : order.shown }
 
     func measure(_ name: String, height: CGFloat) { heights[name] = height }
 

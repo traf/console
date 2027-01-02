@@ -17,7 +17,8 @@ final class Login {
         turnOff: { try await SMAppService.mainApp.unregister() },
         abandon: { try await SMAppService.mainApp.unregister() },
         resume: { await Registration.follow(.mainApp, id: "login") },
-        read: { SMAppService.mainApp.status == .enabled })
+        // Another process answers, so asking on the main thread would hold up the panel as it opens.
+        read: { await Task.detached { SMAppService.mainApp.status == .enabled }.value })
 
     var card: Card {
         control.card(glyph: .icon(.rocket), title: "Open Console at login", detail: "Start with your Mac")

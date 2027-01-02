@@ -16,6 +16,7 @@ struct Root: View {
     let updater: Updater
     let guide: Guide
     let hotkey: Hotkey
+    let phone: Phone
     @Environment(\.dismiss) private var dismiss
     @State private var page = Page.home
     /// The page beside home. It keeps showing while it slides away.
@@ -26,13 +27,16 @@ struct Root: View {
     /// The same ones as rows in settings, with the scrolling of the page beside home.
     @State private var rows: Sections
 
-    init(utilities: [any Utility], login: Login, updater: Updater, guide: Guide, hotkey: Hotkey) {
+    init(utilities: [any Utility], login: Login, updater: Updater, guide: Guide, hotkey: Hotkey, phone: Phone) {
         self.utilities = utilities
         self.login = login
         self.updater = updater
         self.guide = guide
         self.hotkey = hotkey
-        let order = SectionOrder(utilities.map(\.name))
+        self.phone = phone
+        let order = SectionOrder(utilities.map(\.name)) { name in
+            utilities.contains { $0.name == name && $0.isEmpty }
+        }
         _sections = State(initialValue: Sections(order))
         _rows = State(initialValue: Sections(order, gap: Theme.Size.line, includesHidden: true))
     }
@@ -49,7 +53,7 @@ struct Root: View {
                 position: $sections.scroll, isShowing: page == .home, away: -Theme.Size.panel,
                 resize: { resize($homeHeight, to: $0) }, didScroll: sections.didScroll
             ) {
-                HomePage(utilities: utilities, sections: sections) { open(.settings) }
+                HomePage(utilities: utilities, sections: sections, phone: phone) { open(.settings) }
                     .environment(\.openItems, OpenItems { open(.items($0)) })
             }
             PageScroll(
@@ -71,12 +75,12 @@ struct Root: View {
             guide.closePanel = { dismiss() }
             Task { await login.refresh() }
             updater.panelDidOpen()
-            for utility in utilities where sections.names.contains(utility.name) { utility.panelDidOpen() }
+            for utility in utilities where sections.order.awake.contains(utility.name) { utility.panelDidOpen() }
         }
         .onDisappear {
             guide.closePanel = nil
             updater.panelDidClose()
-            for utility in utilities where sections.names.contains(utility.name) { utility.panelDidClose() }
+            for utility in utilities where sections.order.awake.contains(utility.name) { utility.panelDidClose() }
         }
     }
 

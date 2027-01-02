@@ -14,9 +14,13 @@ struct StimTests {
         let permission = Permission.picking(name: "test", check: { true }, ask: {})
         var isRunning = false
         var isReachable = true
+        var starts = true
 
         func prepare() async throws -> Bool { true }
-        func start() async throws { isRunning = true }
+        func start() async throws {
+            guard starts else { throw Problem("Stim+ was updating. Try again") }
+            isRunning = true
+        }
         func stop() async throws {
             guard isReachable else { throw Problem("Stim+ didn’t answer") }
             isRunning = false
@@ -27,6 +31,8 @@ struct StimTests {
         var held: Set<IOPMAssertionID> = []
         var next: IOPMAssertionID = 1
         var sleepDisabled = false
+        var isClosed = false
+        var sleeps = 0
     }
 
     private let helper = Helper()
@@ -42,7 +48,10 @@ struct StimTests {
                 return power.next
             },
             releaseAssertion: { power.held.remove($0) },
-            isSleepDisabled: { power.sleepDisabled })
+            isSleepDisabled: { power.sleepDisabled },
+            lidWantsSleep: { power.isClosed },
+            sleepMac: { power.sleeps += 1 },
+            lidDelay: .milliseconds(50))
     }
 
     private func cards(_ stim: Stim) -> [Bool] { stim.cards.map(\.isOn) }
@@ -64,6 +73,66 @@ struct StimTests {
         #expect(cards(stim) == [true, false])
         #expect(!helper.isRunning)
         #expect(power.held == held)
+    }
+
+    /// Stim keeps holding throughout, and the card says what went wrong.
+    @Test func stimPlusThatWontStartLeavesStimOn() async {
+        let stim = stim()
+        await stim.select(.stim)
+        let held = power.held
+        helper.starts = false
+        await stim.select(.plus)
+        #expect(cards(stim) == [true, false])
+        #expect(power.held == held)
+        #expect(stim.notices.map(\.text) == ["Stim+ was updating. Try again"])
+    }
+
+    @Test func stimPlusThatWontStartLeavesNothingOnByItself() async {
+        let stim = stim()
+        helper.starts = false
+        await stim.select(.plus)
+        #expect(cards(stim) == [false, false])
+        #expect(power.held.isEmpty)
+    }
+
+    /// Off from a phone, with the Mac closed: macOS won't look at the lid again by itself.
+    @Test(arguments: [Stim.Mode.stim, .off]) func stimPlusOffSleepsAClosedMac(next: Stim.Mode) async throws {
+        let stim = stim()
+        await stim.select(.plus)
+        power.isClosed = true
+        await stim.select(next)
+        #expect(power.sleeps == 0)
+        for _ in 0..<200 where power.sleeps == 0 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(power.sleeps == 1)
+        #expect(stim.mode == next)
+    }
+
+    @Test func anOpenMacStaysAwakeAfterStimPlus() async throws {
+        let stim = stim()
+        await stim.select(.plus)
+        await stim.select(.stim)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(power.sleeps == 0)
+    }
+
+    @Test func stimPlusBackOnKeepsAClosedMacAwake() async throws {
+        let stim = stim()
+        await stim.select(.plus)
+        power.isClosed = true
+        await stim.select(.stim)
+        await stim.select(.plus)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(power.sleeps == 0)
+    }
+
+    /// Another app keeping it awake with the lid closed still gets to.
+    @Test func sleepTurnedOffElsewhereIsRespected() async throws {
+        let stim = stim()
+        await stim.select(.plus)
+        (power.isClosed, power.sleepDisabled) = (true, true)
+        await stim.select(.off)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(power.sleeps == 0)
     }
 
     @Test func stimOffEndsBoth() async {

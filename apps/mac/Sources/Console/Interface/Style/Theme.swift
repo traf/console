@@ -48,6 +48,11 @@ enum Theme {
         /// A peek at a page, and how small it's drawn: the page itself gets the room of a desktop window.
         static let peek = CGSize(width: 480, height: 320)
         static let peekScale: CGFloat = 0.4
+        /// The code a phone scans, and the white around it that cameras need: four of its squares.
+        static let code: CGFloat = 200
+        static let codeMargin = 4
+        /// The icon that shows it, a little larger than a mark since it's so detailed, and no taller than its label.
+        static let codeMark: CGFloat = 13
         /// Header row, its badge and icon buttons.
         static let control: CGFloat = 28
         /// The header's band: the edge above its control row, and a section's gap below before the first section.
@@ -59,6 +64,9 @@ enum Theme {
         static let chip: CGFloat = 20
         /// The native mini switch's width, measured; trailing badges match it so rows line up.
         static let switchWidth: CGFloat = 36
+        /// The rest of it, measured, for where it has to be drawn: the README and phones.
+        static let switchHeight: CGFloat = 16
+        static let switchHandle = CGSize(width: 21, height: 13)
         /// A tiny picture of a switch, beside the name of its color, and its knob.
         static let switchMark = CGSize(width: 22, height: 10)
         static let switchKnob = CGSize(width: 12, height: 8)
@@ -125,6 +133,9 @@ enum Theme {
         static let knob = Color.white
         /// What shows through a mask.
         static let mask = Color.black
+        /// The code a phone scans. The same in every theme, since not every camera reads one that's light on dark.
+        static let code = Color.black
+        static let codePaper = Color.white
         /// Behind live video, until there's a picture.
         static let video = NSColor.black
         /// The blur macOS uses under its own menu bar windows.
@@ -138,9 +149,12 @@ enum Theme {
         /// Text on a filled `on` button.
         static let onText = adaptive(dark: .black, light: .white)
         /// Native Liquid Glass washes out text on black, so surfaces are drawn: a gradient with a light top edge.
-        /// The panel is translucent over `Backdrop`, so the wallpaper shows through, and raised surfaces are a
-        /// white tint over it, which keeps them a step lighter than the panel whatever is behind.
-        static let panel = Glass(dark: (tone(0.02, 0.64), tone(0, 0.72)), light: (tone(0.96, 0.56), tone(0.94, 0.64)))
+        /// The panel is solid at the top and fades out over `Backdrop`, so the wallpaper shows through below. Raised
+        /// surfaces are a white tint over it, which keeps them a step lighter than the panel whatever is behind.
+        static let panel = Glass(
+            dark: (tone(0, 1), tone(0, 0.32)), light: (tone(0.94, 1), tone(0.94, 0.32)), solid: panelSolid)
+        /// How far down the panel stays solid before it fades.
+        static let panelSolid: CGFloat = 0.4
         static let glass = Glass(dark: (tone(1, 0.06), tone(1, 0.04)), light: (tone(1, 0.72), tone(1, 0.64)))
         static let glassHover = Glass(dark: (tone(1, 0.08), tone(1, 0.06)), light: (tone(1, 0.8), tone(1, 0.72)))
         static let glassOn = Glass(dark: (tone(1, 0.12), tone(1, 0.08)), light: (tone(1, 0.96), tone(1, 0.92)))
@@ -179,6 +193,8 @@ enum Theme {
         let dark: (top: NSColor, bottom: NSColor)
         let light: (top: NSColor, bottom: NSColor)
         var edge = (top: Palette.edgeTop, bottom: Palette.edgeBottom)
+        /// The share of its height that keeps the top color before moving to the bottom one.
+        var solid: CGFloat = 0
 
         var fill: LinearGradient {
             LinearGradient(
@@ -186,7 +202,7 @@ enum Theme {
                     Palette.adaptive(dark: dark.top, light: light.top),
                     Palette.adaptive(dark: dark.bottom, light: light.bottom),
                 ],
-                startPoint: .top, endPoint: .bottom)
+                startPoint: UnitPoint(x: 0.5, y: solid), endPoint: .bottom)
         }
 
         var rim: LinearGradient {
@@ -198,7 +214,8 @@ enum Theme {
     enum Flat {
         /// More solid in light than Glass's, so dark windows behind don't turn it grey.
         static let panel = Glass(
-            dark: Palette.panel.dark, light: (Palette.tone(0.98, 0.84), Palette.tone(0.98, 0.84)))
+            dark: Palette.panel.dark, light: (Palette.tone(0.98, 1), Palette.tone(0.98, 0.56)),
+            solid: Palette.panelSolid)
         static let glass = flat(dark: Palette.tone(1, 0.06), light: Palette.tone(0, 0.06))
         static let glassHover = flat(dark: Palette.tone(1, 0.1), light: Palette.tone(0, 0.1))
         /// On, and the filled part of Mono's readings: the lightest thing on the panel.

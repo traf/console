@@ -23,6 +23,8 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **System Settings can't be read** without Accessibility, which shows the very indicator we hide. So `SystemSettings` holds measured positions, and returns nil when unsure. Measure again after a macOS update
 - **A permission belongs to who signed the app.** Signed with another certificate, macOS asks again, so `build.sh` signs like a release when it can
 - **Moving the app breaks its helper and login item.** macOS remembers the old path. `Registration.follow` registers again
+- **So does signing it differently.** macOS won't start a helper signed by anyone but who registered it, and says so only in launchd's log: `EX_CONFIG`. `Registration` goes by the exact build, not the version
+- **Register one thing at a time.** Registering the helper while the login item is off fails, as macOS sees the whole app as off
 
 ## Camera
 
@@ -41,6 +43,7 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **Stim** holds IOKit assertions. **Stim+** adds `pmset disablesleep`, through a root helper
 - **The helper holds a six-second lease,** renewed every two. It turns sleep back on when the lease ends, on disconnect, at shutdown and when it's replaced. A journal covers a crash
 - **Both sides check the other's signature:** same team, exact identifier. Only on or off crosses between them
+- **macOS only looks at the lid as it moves.** With sleep back on under a closed lid, the Mac stays awake, screen too. `Lid` puts it to sleep, unless macOS says a closed lid shouldn't, as with an external display
 - **Off means confirmed.** If the helper can't be reached, the power manager's `SleepDisabled` flag decides
 
 ## Protection Override
@@ -80,6 +83,13 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **When unsure, skip:** links, anything changed in the last ten minutes, projects without git, output in use
 - **Check again right before deleting**
 - **Never trust a project's git settings.** They can name commands for git to run, and a clone can carry them as plain files. Ask only through `Project.ask`
+
+## AI usage
+
+- **Ask the service's own tool, never its website.** It signs in and goes online by itself, so Console holds no key and makes no request. Asking uses none of the plan
+- **Claude Code** answers `get_usage` over `--input-format stream-json`. Seen in 2.1.358, and not documented. `--safe-mode` keeps the user's plugins, hooks and servers from starting too. Starting it keeps a core busy for about 5 seconds, so it's never asked while the panel is closed
+- **Codex** answers `account/rateLimits/read` from `codex app-server`. Seen in 0.180. `primary` isn't always the short limit: some plans only have a weekly one, so go by `windowDurationMins`. Signed out is error -32600, offline is -32603
+- **Apps don't get the Terminal's `PATH`.** `Service` looks where the installers put these tools, and in the ChatGPT app, which comes with Codex
 
 ## Other
 

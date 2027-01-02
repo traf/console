@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "console-phone",
+  "main": "relay/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "console.visual.systems", "custom_domain": true }],
+  // Only on its own domain, so there's one address to trust.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Nothing about who connects, or when, is kept.
+  "observability": { "enabled": false },
+  // The relay answers every request, so every page goes out with the same strict headers.
+  "assets": { "directory": "dist", "binding": "PAGES", "run_worker_first": true },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "CODES", "class_name": "Code" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Code"] }],
+  "ratelimits": [
+    { "name": "KNOCKS", "namespace_id": "4021", "simple": { "limit": 60, "period": 60 } },
+    { "name": "GUESSES", "namespace_id": "4022", "simple": { "limit": 20, "period": 60 } }
+  ]
+}

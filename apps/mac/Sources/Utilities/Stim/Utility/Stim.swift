@@ -19,6 +19,10 @@ public final class Stim {
     private let releaseAssertion: (IOPMAssertionID) throws -> Void
     /// What the power manager says, the final word on whether sleep is back on when the helper can't be asked.
     private let isSleepDisabled: () -> Bool
+    private let lidWantsSleep: () -> Bool
+    private let sleepMac: () -> Void
+    /// Long enough for a phone to hear that Stim+ is off, or for it to be switched back on.
+    private let lidDelay: Duration
     private var generation = 0
     private var quitting = false
     private let battery = Battery()
@@ -40,10 +44,16 @@ public final class Stim {
         helper: any StimPlusConnection,
         createAssertion: @escaping (String) throws -> IOPMAssertionID = Stim.createAssertion,
         releaseAssertion: @escaping (IOPMAssertionID) throws -> Void = Stim.releaseAssertion,
-        isSleepDisabled: @escaping () -> Bool = Elsewhere.isSleepDisabled
+        isSleepDisabled: @escaping () -> Bool = Elsewhere.isSleepDisabled,
+        lidWantsSleep: @escaping () -> Bool = Lid.wantsSleep,
+        sleepMac: @escaping () -> Void = Lid.sleep,
+        lidDelay: Duration = .seconds(2)
     ) {
         self.helper = helper
         self.isSleepDisabled = isSleepDisabled
+        self.lidWantsSleep = lidWantsSleep
+        self.sleepMac = sleepMac
+        self.lidDelay = lidDelay
         access = PermissionRequest(helper.permission)
         self.createAssertion = createAssertion
         self.releaseAssertion = releaseAssertion
@@ -56,6 +66,7 @@ public final class Stim {
             } else {
                 self.mode = .stim
                 self.error = "Stim+ stopped unexpectedly. Stim is still on"
+                self.sleepIfClosed()
             }
         }
         battery.onChange = { [weak self] in self?.guardBattery() }
@@ -156,16 +167,23 @@ public final class Stim {
             if await stopPlus() { mode = .stim }
             return
         }
+        // Stim+ adds to Stim, so one that can't start leaves Stim as it was.
+        let keepsStim = mode == .stim && next == .plus
         do {
             if next == .plus {
                 guard try await helper.prepare() else { return access.ask(then: turnOnPlus) }
             }
-            guard await stop(), request == generation, !quitting else { return }
-            // Both modes keep the display and the Mac awake; Stim+ adds lid-closed operation, so an external display
-            // stays lit in clamshell. The built-in panel is off with the lid closed whatever the assertion says.
-            for type in [kIOPMAssertionTypePreventUserIdleDisplaySleep, kIOPMAssertionTypePreventUserIdleSystemSleep] {
-                assertions.append(try createAssertion(type))
+            if !keepsStim {
+                guard await stop(), request == generation, !quitting else { return }
+                // Both modes keep the display and the Mac awake; Stim+ adds lid-closed operation, so an external display
+                // stays lit in clamshell. The built-in panel is off with the lid closed whatever the assertion says.
+                for type in [
+                    kIOPMAssertionTypePreventUserIdleDisplaySleep, kIOPMAssertionTypePreventUserIdleSystemSleep,
+                ] {
+                    assertions.append(try createAssertion(type))
+                }
             }
+            guard request == generation, !quitting else { return }
             if next == .plus {
                 mode = .plus
                 try await helper.start()
@@ -177,7 +195,13 @@ public final class Stim {
         } catch {
             guard request == generation else { return }
             let startError = Problem.text(for: error, or: "Stim+ couldn’t start. Try again")
-            if await stop() { self.error = startError }
+            if keepsStim {
+                guard await stopPlus(), request == generation else { return }
+                mode = .stim
+                self.error = startError
+            } else if await stop() {
+                self.error = startError
+            }
         }
     }
 
@@ -195,6 +219,7 @@ public final class Stim {
     /// Turns sleep back on. When the helper can't be reached (it was turned off in Login Items, or Console moved),
     /// the power manager is asked instead: sleep back on is what matters.
     private func stopPlus() async -> Bool {
+        let wasOn = mode == .plus
         do {
             try await helper.stop()
         } catch {
@@ -208,7 +233,17 @@ public final class Stim {
         changedAt = .now
         elsewhere.sleepDisabled = false
         restorationPending = false
+        if wasOn { sleepIfClosed() }
         return true
+    }
+
+    /// Stim+ was all that kept a closed Mac awake. Stim stays on for when the lid opens.
+    private func sleepIfClosed() {
+        Task {
+            try? await Task.sleep(for: lidDelay)
+            guard mode != .plus, !isSleepDisabled(), lidWantsSleep() else { return }
+            sleepMac()
+        }
     }
 
     /// Ends any session before quit. Throws when sleep restoration can't be confirmed, which cancels the quit.

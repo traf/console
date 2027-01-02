@@ -11,7 +11,7 @@ let package = Package(
     targets: [
         // The app: menu bar, panel and lifecycle. Knows utilities only through ConsoleKit.
         .executableTarget(
-            name: "Console", dependencies: ["ConsoleKit", "Stim", "Tools", "Hide", "Activity", "Storage"]),
+            name: "Console", dependencies: ["ConsoleKit", "Stim", "Tools", "Hide", "Activity", "Usage", "Storage"]),
         // The contract every utility implements, plus shared icons and permissions.
         .target(name: "ConsoleKit"),
 
@@ -24,11 +24,12 @@ let package = Package(
         .target(name: "Tools", dependencies: ["ConsoleKit"], path: "Sources/Utilities/Tools"),
         .target(name: "Hide", dependencies: ["ConsoleKit"], path: "Sources/Utilities/Hide"),
         .target(name: "Activity", dependencies: ["ConsoleKit"], path: "Sources/Utilities/Activity"),
+        .target(name: "Usage", dependencies: ["ConsoleKit"], path: "Sources/Utilities/Usage"),
         .target(name: "Storage", dependencies: ["ConsoleKit"], path: "Sources/Utilities/Storage"),
 
         .testTarget(
             name: "ConsoleTests",
-            dependencies: ["Console", "ConsoleKit", "Activity", "Tools", "Hide", "Storage", "Stim"],
+            dependencies: ["Console", "ConsoleKit", "Activity", "Usage", "Tools", "Hide", "Storage", "Stim"],
             path: "Tests"),
     ]
 )

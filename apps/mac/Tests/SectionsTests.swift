@@ -113,6 +113,17 @@ final class SectionsTests {
         #expect(sections().order.names == ["Power", "Storage", "Interface", "Tools"])
     }
 
+    @Test func anEmptySectionIsNowhereButKeepsItsPlace() {
+        let order = SectionOrder(names, defaults: defaults) { $0 == "Tools" }
+        let rows = Sections(order, includesHidden: true)
+        #expect(Sections(order).names == ["Power", "Interface", "Storage"])
+        #expect(rows.names == ["Power", "Interface", "Storage"])
+        rows.move("Interface", by: -1)
+        #expect(sections().names == ["Interface", "Tools", "Power", "Storage"])
+        // It's still asked, which is how it finds out it has something.
+        #expect(order.awake.contains("Tools"))
+    }
+
     @Test func newSectionsGoWhereTheyBelongAndOldOnesGo() {
         #expect(SectionOrder.merge([], with: names) == names)
         #expect(

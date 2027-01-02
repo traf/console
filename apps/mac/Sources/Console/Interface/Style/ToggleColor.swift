@@ -9,6 +9,21 @@ enum ToggleColor: String, DropdownChoice {
 
     static let key = "toggleColor"
 
+    /// For what isn't a view.
+    static var picked: ToggleColor { UserDefaults.standard.string(forKey: key).flatMap(ToggleColor.init) ?? .automatic }
+
+    /// For what isn't on this Mac.
+    func hex(in appearance: NSAppearance.Name) -> String {
+        var hex = ""
+        NSAppearance(named: appearance)?.performAsCurrentDrawingAppearance {
+            guard let color = nsColor.usingColorSpace(.sRGB) else { return }
+            hex = [color.redComponent, color.greenComponent, color.blueComponent].reduce("#") {
+                $0 + String(format: "%02x", Int((min(max($1, 0), 1) * 255).rounded()))
+            }
+        }
+        return hex
+    }
+
     /// A new color each time, though it follows macOS either way: SwiftUI redraws only for one it hasn't seen.
     var color: Color { Color(nsColor: self == .automatic ? NSColor(name: nil) { _ in .controlAccentColor } : nsColor) }
 

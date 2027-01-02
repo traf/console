@@ -6,12 +6,13 @@ import SwiftUI
 struct UtilitySection: View {
     let utility: any Utility
     let sections: Sections
+    /// For the one a phone can control.
+    let phone: Phone?
 
     var body: some View {
-        PanelSection(title: utility.name, icon: utility.icon, sections: sections) {
+        PanelSection(title: utility.name, icon: utility.icon, sections: sections, phone: phone) {
             if !utility.meters.isEmpty {
-                CardGrid(columns: utility.meters.count) { ForEach(utility.meters) { MeterTile(meter: $0) } }
-                    .stillOutOfSight()
+                CardGrid { ForEach(utility.meters) { MeterTile(meter: $0) } }.stillOutOfSight()
             }
             ForEach(utility.rankings) { ranking in
                 RowCard { RankingRows(ranking: ranking) }.stillOutOfSight()

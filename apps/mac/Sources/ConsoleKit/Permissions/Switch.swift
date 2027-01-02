@@ -87,8 +87,10 @@ public final class Switch {
     /// Follows macOS, so a change made in Terminal or another app shows.
     public func refresh() async {
         guard let read, target == nil, state != .waiting else { return }
+        let asked = state
         let actual = await read()
-        guard target == nil, state != .waiting, actual != isOn else { return }
+        // A click while macOS was answering is newer than its answer.
+        guard target == nil, state == asked, actual != isOn else { return }
         state = actual ? .on : .off
         // Turned on elsewhere: whatever has to run while it's on starts now.
         if actual { await resumeAgain() }

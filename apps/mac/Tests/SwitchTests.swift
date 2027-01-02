@@ -191,6 +191,24 @@ struct SwitchTests {
         #expect(card(launch(followsMac: true)).isOn)
     }
 
+    /// macOS answers what was true before the click, after it.
+    @Test func clickingBeatsAnOlderAnswer() async {
+        defer { cleanUp() }
+        let (answers, answer) = AsyncStream.makeStream(of: Bool.self)
+        let control = Switch(
+            id: id, turnOn: {}, turnOff: {},
+            read: {
+                for await answer in answers { return answer }
+                return false
+            })
+        let refresh = Task { await control.refresh() }
+        await settle()
+        await toggle(control)
+        answer.yield(false)
+        await refresh.value
+        #expect(control.isOn)
+    }
+
     @Test func waitingIsNotMistakenForOff() async {
         defer { cleanUp() }
         mac.isAllowed = false

@@ -8,6 +8,7 @@ public enum Log {
     public static let settings = Logger(subsystem: subsystem, category: "settings")
     public static let storage = Logger(subsystem: subsystem, category: "storage")
     public static let camera = Logger(subsystem: subsystem, category: "camera")
+    public static let phone = Logger(subsystem: subsystem, category: "phone")
     public static let update = Logger(subsystem: subsystem, category: "update")
 
     private static let subsystem = "systems.visual.console"

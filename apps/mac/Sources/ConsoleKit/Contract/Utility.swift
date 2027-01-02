@@ -6,6 +6,8 @@ public protocol Utility: AnyObject {
     var name: String { get }
     /// A small icon beside the section label.
     var icon: Icon { get }
+    /// There's nothing in it for this user, so its section isn't on the panel or in settings.
+    var isEmpty: Bool { get }
     /// Live readings, shown as cards side by side above the switches.
     var meters: [Meter] { get }
     /// Switches, shown as rows on one card per section.
@@ -32,6 +34,7 @@ public protocol Utility: AnyObject {
 }
 
 public extension Utility {
+    var isEmpty: Bool { false }
     var meters: [Meter] { [] }
     var cards: [Card] { [] }
     var rankings: [Ranking] { [] }

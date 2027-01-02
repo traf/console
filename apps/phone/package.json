@@ -1,0 +1,15 @@
+{
+  "name": "console-phone",
+  "private": true,
+  "type": "module",
+  "description": "Console on your phone: the web app, and the relay between it and your Mac",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && wrangler dev --port 8787 --host localhost:8787",
+    "test": "node build.js && node --test",
+    "deploy": "node build.js && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

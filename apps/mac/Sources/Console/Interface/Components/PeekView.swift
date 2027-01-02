@@ -22,21 +22,12 @@ struct PeekView: View {
                 PeekPage(url: page).clipShape(Theme.Shape.page).padding([.horizontal, .bottom], Theme.Space.gap)
             }
             .fixedSize()
-            .background(PeekSurface())
+            .background(PopoverSurface())
             .pickedLook()
         }
     }
 
     private func detail(_ page: URL) -> String {
         [page.port.map { "Port \($0)" }, entry.detail].compactMap(\.self).joined(separator: " · ")
-    }
-}
-
-/// A card's surface on the panel's, out to the popover's edges and its arrow, so a dark page still stands out from it.
-private struct PeekSurface: View {
-    @Environment(\.look) private var look
-
-    var body: some View {
-        Rectangle().fill(look.panel.fill).overlay(look.glass.fill).ignoresSafeArea()
     }
 }

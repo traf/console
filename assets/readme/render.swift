@@ -29,6 +29,10 @@ let activity = [
     Meter(icon: .chip, title: "Memory", value: "18/32 GB used", short: "18/32 GB", share: 18 / 32),
     Meter(icon: .processor, title: "CPU", value: "12%", share: 0.12),
 ]
+let usage = [
+    Meter(icon: .claude, title: "Claude", value: "38% now, 71% week", share: 0.71),
+    Meter(icon: .openai, title: "Codex", value: "12% now, 24% week", share: 0.24),
+]
 typealias Entry = (icon: Icon, title: String, detail: String?, value: String)
 let junk: [Entry] = [
     (.hammer, "Build files", nil, "11.8 GB"), (.phone, "Simulators", nil, "6.4 GB"),
@@ -316,10 +320,11 @@ extension CGPath {
 
     /// The native mini switch, measured.
     private func toggle(isOn: Bool, live: Bool, _ color: NSColor, x: CGFloat, y: CGFloat) {
-        let track = CGRect(x: x, y: y, width: Theme.Size.switchWidth, height: 16)
+        let track = CGRect(x: x, y: y, width: Theme.Size.switchWidth, height: Theme.Size.switchHeight)
         if live || !isOn { box(track, radius: 8, paint(NSColor(white: dark ? 1 : 0, alpha: dark ? 0.12 : 0.1))) }
         if live || isOn { box(track, radius: 8, paint(color), live ? " class=\"on\"" : "") }
-        let knob = CGRect(x: x + 1.5 + (isOn && !live ? 12 : 0), y: y + 1.5, width: 21, height: 13)
+        let knob = CGRect(x: x + 1.5 + (isOn && !live ? 12 : 0), y: y + 1.5, width: Theme.Size.switchHandle.width,
+            height: Theme.Size.switchHandle.height)
         box(knob, radius: 6.5, "fill=\"#fff\"", live ? " class=\"knob\"" : "")
     }
 
@@ -569,6 +574,33 @@ extension CGPath {
         }
     }
 
+    /// The top of a phone with the web app on it, down to `height`.
+    func phone(width: CGFloat, height: CGFloat) {
+        let rect = CGRect(x: width / 6, y: 0, width: width * 2 / 3, height: height)
+        let bezel = Theme.Space.tight, radius = Theme.Size.control, scale: CGFloat = 0.72
+        let clip = part("phone") {
+            "<clipPath id=\"\($0)\"><rect width=\"\(n(width))\" height=\"\(n(height))\"/></clipPath>"
+        }
+        body += "<g clip-path=\"url(#\(clip))\">"
+        let frame = CGRect(x: rect.minX, y: 0, width: rect.width, height: height + radius)
+        box(frame, radius: radius, dark ? paint(NSColor(white: 0.2, alpha: 1)) : paint(NSColor(white: 0.1, alpha: 1)))
+        let screen = frame.insetBy(dx: bezel, dy: bezel)
+        box(screen, radius: radius - bezel, dark ? paint(.black) : paint(hex(0xF1F1F3)))
+        let edge = Theme.Space.edge, wide = screen.width / scale
+        at(screen.minX, screen.minY, scale: scale) {
+            let middle = edge + Theme.Size.control / 2
+            glyph(.icon(.logo), x: edge, y: middle - Theme.Size.icon / 2, size: Theme.Size.icon, primary)
+            text(
+                "Console", Theme.Typeface.title, primary, x: edge + Theme.Size.icon + Theme.Space.compact, middle: middle,
+                weight: 16)
+            let stim = power[1]
+            tile(
+                stim.glyph, stim.title, stim.detail, isOn: true, delay: 4, x: edge, y: edge + Theme.Size.control + Theme.Space.inset,
+                width: wide - 2 * edge)
+        }
+        body += "</g>"
+    }
+
     /// `RankingRows` on a `RowCard`.
     func rows(_ entries: [Entry], width: CGFloat) {
         let row = Theme.Size.row + 2 * Theme.Space.compact, inset = Theme.Space.inset
@@ -640,15 +672,20 @@ extension CGPath {
                 y += rows * (Theme.Size.card + Theme.Space.gap) - Theme.Space.gap + Theme.Space.section
             }
             y = section("Activity", .analytics, width: inside, y: y)
-            let column = (inside - Theme.Space.gap) / 2
-            for (index, meter) in activity.enumerated() {
-                tile(
-                    .icon(meter.icon), meter.title, meter.value, isOn: nil,
-                    x: CGFloat(index) * (column + Theme.Space.gap), y: y, width: column)
-            }
+            readings(activity, width: inside, y: y)
         }
         body += "</g>"
         fit = 1
+    }
+
+    /// Readings side by side, as Glass draws them.
+    private func readings(_ meters: [Meter], width: CGFloat, y: CGFloat = 0) {
+        let column = (width - Theme.Space.gap) / 2
+        for (index, meter) in meters.enumerated() {
+            tile(
+                .icon(meter.icon), meter.title, meter.value, isOn: nil,
+                x: CGFloat(index) * (column + Theme.Space.gap), y: y, width: column)
+        }
     }
 
     /// `SectionHeading`. Gives back where its cards start.
@@ -760,6 +797,14 @@ extension CGPath {
                 "Open ports", "Peek at what’s running, then kill it", CGSize(width: cards, height: list),
                 { self.rows(ports, width: cards) }
             ),
+            (
+                "Phone control", "Turn off Stim+ with the lid closed", CGSize(width: cards, height: Theme.Size.card),
+                { self.phone(width: cards, height: Theme.Size.card + pad * cards / inside) }
+            ),
+            (
+                "AI usage", "Claude & Codex plan limits", CGSize(width: cards, height: Theme.Size.card),
+                { self.readings(usage, width: cards) }
+            ),
         ]
         let frames = [
             CGRect(x: 0, y: 0, width: half, height: 612), CGRect(x: half + gap, y: 0, width: half, height: 252),
@@ -767,6 +812,7 @@ extension CGPath {
             CGRect(x: 0, y: 914, width: half, height: 252), CGRect(x: half + gap, y: 914, width: half, height: 252),
             CGRect(x: 0, y: 1182, width: width, height: 384),
             CGRect(x: 0, y: 1582, width: half, height: 344), CGRect(x: half + gap, y: 1582, width: half, height: 344),
+            CGRect(x: 0, y: 1942, width: half, height: 252), CGRect(x: half + gap, y: 1942, width: half, height: 252),
         ]
         var y: CGFloat = 0
         for (show, frame) in zip(shows, frames) {
@@ -784,7 +830,7 @@ extension CGPath {
             y = tile.maxY + gap
         }
         let notes = [
-            ("Open source", "Read it, or build it"), ("Private", "Nothing leaves your Mac"),
+            ("Open source", "Read it, or build it"), ("Private", "No account or tracking"),
             ("Native", "Built with Swift"),
         ]
         for (index, note) in notes.enumerated() {

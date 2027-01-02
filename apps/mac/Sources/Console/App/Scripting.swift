@@ -11,12 +11,18 @@ enum Scripting {
     /// Flips a switch as a click on its card would, waits for it to finish, and says how it is now. Throws what
     /// Console would show under the card: a problem, or a permission it needs.
     static func toggle(_ title: String) async throws -> String {
+        try await turn(title, on: nil, among: utilities)
+    }
+
+    /// The same, but only if it isn't `on` already, so asking twice doesn't undo it.
+    static func turn(_ title: String, on: Bool?, among utilities: [any Utility]) async throws -> String {
         guard let utility = utilities.first(where: { find(title, in: $0) != nil }) else {
             throw Problem("Console has no switch called \(title)")
         }
         // The panel may be closed, so its cards can be behind.
         await utility.refresh()
         let card = await settled(title, in: utility)
+        if let on, on == card?.isOn { return outcome(title, isOn: on) }
         let before = Set(utility.notices.map(\.text))
         card?.toggle()
         // The change starts in a task of its own, so it isn't busy yet.

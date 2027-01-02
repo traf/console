@@ -20,15 +20,19 @@ final class Autohide: Element {
         self.title = title
         self.detail = detail
         self.closesPanel = closesPanel
+        // Another process answers, so asking on the main thread would hold up the panel as it opens.
+        let ask: @MainActor () async -> Bool = { await Task.detached { read() }.value }
         let change: @MainActor (Bool) async throws -> Void = { hidden in
             set(hidden)
             // Whoever does the hiding is another process, so it can take a moment to say so.
-            for _ in 0..<10 where read() != hidden { try await Task.sleep(for: .milliseconds(80)) }
-            guard read() == hidden else { throw Problem("Setting didn’t change. Try again") }
+            for _ in 0..<10 {
+                if await ask() == hidden { return }
+                try await Task.sleep(for: .milliseconds(80))
+            }
+            guard await ask() == hidden else { throw Problem("Setting didn’t change. Try again") }
         }
         control = Switch(
-            id: id, turnOn: { try await change(true) }, turnOff: { try await change(false) },
-            read: { read() })
+            id: id, turnOn: { try await change(true) }, turnOff: { try await change(false) }, read: ask)
     }
 
     var card: Card {

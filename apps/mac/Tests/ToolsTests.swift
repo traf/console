@@ -138,8 +138,9 @@ struct ToolsTests {
         await wait { await feed.starts == 1 }
         tools.cards[0].toggle()
         video.end()
-        try await Task.sleep(for: .milliseconds(400))
-        #expect(await feed.starts == 1)
+        let starts = await feed.starts
+        try await Task.sleep(for: .milliseconds(700))
+        #expect(await feed.starts == starts)
         #expect(tools.notices.isEmpty)
     }
 

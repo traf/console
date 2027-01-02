@@ -1,0 +1,40 @@
+{
+  "code": {
+    "text": "K7M4QX9B",
+    "name": "099a164af0b1dc16e47d71325b2c1d6f",
+    "secret": "ef3769fc3b2d17951e5c9d44e0eea42db452c18976f6c013c64ae5e262c71b38"
+  },
+  "secret": "00070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9",
+  "phone": {
+    "d": "8HMdLRpqSNuHW3BM-ZYcUVkllVSduNpa7xi3rQGJSUI",
+    "x": "TMm20OoXXW7t9M4BFBB2KBGni4PdyAp_AAmtqRNC_5o",
+    "y": "9m3ZK7A-kTunCGvmhXg4Q8EqV6cv_ELvIK1fYu0fwow"
+  },
+  "mac": {
+    "d": "LacY81BtcXA_91_qv64Hu32P8J3oQto8frXvGJbbZ7I",
+    "x": "XL1ZeStRM1PeicKR4Q7HGvjYifEJdHES_lu2SW6VzL4",
+    "y": "N8uAWA4mRtNcNoO_kXiq7abzFGiHKlYcIe4n9C59I3g"
+  },
+  "hello": "011fd2ae6ffbb25910b4fc2049c88b6e25044cc9b6d0ea175d6eedf4ce011410762811a78b83ddc80a7f0009ada91342ff9af66dd92bb03e913ba7086be685783843c12a57a72ffc42ef20ad5f62ed1fc28c",
+  "answer": "02045cbd59792b513353de89c291e10ec71af8d889f109747112fe5bb6496e95ccbe37cb80580e2646d35c3683bf9178aaeda6f31468872a561c21ee27f42e7d2378",
+  "toMac": [
+    {
+      "text": "{\"hello\":\"iPhone\",\"installs\":true}",
+      "sealed": "03adbb4d4dcc7454fbca755b8246d475ce2344b285bb167978008af149807876a11c2eee1db134f81c5edcbda322be5731c16f"
+    },
+    {
+      "text": "{\"turn\":\"Stim\",\"on\":true,\"tap\":1}",
+      "sealed": "03ab119aa37e0fbf743cf77178c902fb12430b21abbf2c2432c742a0eb82076ebfee9f51cbfb9aa2648a0a1e2bce365739fb"
+    }
+  ],
+  "toPhone": [
+    {
+      "text": "{\"done\":1}",
+      "sealed": "03d64adf8fef3c1ba3e03d2b00b55579a62132e937698822ed0d8f"
+    },
+    {
+      "text": "{\"state\":\"é\"}",
+      "sealed": "03dedded0c0d720a2cfc5efc1ac907397d2125e39d1f0b51489d1162b26f9c"
+    }
+  ]
+}

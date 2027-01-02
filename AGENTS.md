@@ -6,6 +6,7 @@ This is a small monorepo. Everything people install lives in `apps/`:
 
 - **`apps/mac`** is Console itself: macOS 26+, Apple silicon, Swift 6.2, SwiftUI, no dependencies
 - **`apps/raycast`** is its Raycast extension: TypeScript. It only asks Console to toggle a card, so features belong in the Mac app
+- **`apps/phone`** is Stim on a phone, mainly to turn Stim+ off while the lid is closed: plain JavaScript & CSS, and the Cloudflare Worker that joins a phone to its Mac
 
 ## Commands
 
@@ -16,10 +17,12 @@ swift test --package-path apps/mac --filter StimTests  # one suite
 swift format -i -r apps/mac/Sources apps/mac/Tests     # format
 scripts/icons.py                                       # after adding a case to Icon.swift
 scripts/raycast.py                                     # after adding, renaming or removing a card
+scripts/phone.sh                                       # after changing Theme, a theme or an icon the phone uses
 assets/readme/make.sh                                  # redraw the README's pictures from the app
 npm --prefix apps/raycast install                      # once, for the two below
 npm --prefix apps/raycast run dev                      # try the Raycast extension
 npm --prefix apps/raycast run lint                     # check it
+npm --prefix apps/phone run dev                        # try the phone app, after npm ci
 ```
 
 Finish every change with `scripts/check.sh` passing.
@@ -32,6 +35,7 @@ apps/
     Sources/
       Console/            The app
         App/              Entry point, updates, open at login, keyboard shortcut, AppleScript
+        Phone/            Linking phones, the encrypted line to them, and what they may do
         Guide/            Points at the switch to turn on in System Settings
         Stage/            Live video growing from its card to the whole panel, and back
         Interface/        Panel, header, menu bar icon, the order of sections
@@ -48,11 +52,15 @@ apps/
         Hide/             "Interface": tweaks, autohiding, and ProtectionOverride
         Activity/         Memory, CPU, quitting apps & what they leave running
           Ports/          What runs on open ports, a peek at its page, and killing it
+        Usage/            How much of your Claude & Codex plans is used, asked of their own tools
         Storage/          Disk space, and what can be cleared
     Resources/            App icon, accent color, fonts, Info.plist, the AppleScript dictionary
     Tests/                What breaks quietly
     macos.md              macOS behavior we learned the hard way
   raycast/                The Raycast extension: one command, which toggles a card through AppleScript
+  phone/                  Stim on a phone
+    web/                  The web app
+    relay/                Passes messages between a phone and its Mac. It can't read them
 scripts/                  Build, check and release. `panel.py` reads the cards from the code for the checks
 assets/                   Not part of any app
   readme/                 The README's pictures, and the code that draws them
@@ -70,7 +78,8 @@ Dependencies go one way: `Console` → `Utilities` → `ConsoleKit`. Utilities n
 - Force quit another app, or send `SIGKILL`
 - Write back a list that failed to read. You'd erase other apps' entries
 - Delete anything the user didn't click, or that can't be proven safe
-- Add a dependency to the app, analytics, or a network request other than updates and Peek, which only opens pages this Mac serves
+- Add a dependency to the app, analytics, or a network request other than updates, Peek, which only opens pages this Mac serves, and the relay, which is only called while a phone is linked or its code is up
+- Let a phone do more than switch Stim & Stim+ (`Remote`), or send the relay anything that isn't encrypted, other than the hash a code is found by
 - Record, save or send what the camera sees, or run it while the mirror is closed
 - Commit keys, signing details, personal paths or real app data
 
@@ -172,6 +181,10 @@ For every word users see: the app, errors, the README, the changelog, Raycast an
 ## Commits
 
 One short sentence saying what changed. One change per pull request.
+
+## Reviewing pull requests
+
+Maintainers only. Every review ends with a drafted reply to the contributor, in the maintainer's voice and two short sentences at most: thanks, then what was merged or left out. Show the exact words first. Nothing is posted, approved, merged or closed until the maintainer says yes to it.
 
 ## Changelog
 

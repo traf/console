@@ -78,8 +78,11 @@ final class StimPlus: StimPlusConnection {
                     reply.finish(version == StimService.leaseVersion ? nil : Self.outdated)
                 }
             }
-        } catch let problem as Problem where problem.message == Self.outdated.message {
-            // A helper left from another version of Console: replace it with this one's.
+        } catch let problem as Problem
+            where [Self.outdated, Self.silent].map(\.message).contains(problem.message)
+            && self.connection === connection
+        {
+            // A helper left from another version of Console, or one macOS won't start: replace it with this one's.
             restorationNeeded = false
             connection.invalidate()
             self.connection = nil
@@ -139,14 +142,14 @@ final class StimPlus: StimPlusConnection {
             Task {
                 // A helper that's running answers within milliseconds.
                 try? await Task.sleep(for: .seconds(3))
-                reply.finish(
-                    Self.message("Stim+ didn’t answer"))
+                reply.finish(Self.silent)
             }
         }
     }
 
     nonisolated private static func message(_ text: String) -> Problem { Problem(text) }
     nonisolated private static let outdated = Problem("Stim+ is out of date")
+    nonisolated private static let silent = Problem("Stim+ didn’t answer")
 
 }
 

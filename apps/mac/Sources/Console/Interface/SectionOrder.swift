@@ -7,12 +7,18 @@ import Observation
 final class SectionOrder {
     /// Every section's name, with the hidden ones where they'd be.
     private(set) var names: [String]
+    /// Whether a section has nothing in it for this user.
+    @ObservationIgnored private let isEmpty: @MainActor (String) -> Bool
     @ObservationIgnored private let switches: [String: Switch]
     @ObservationIgnored private let defaults: UserDefaults
     private static let key = "sections"
 
     /// `names` is the order they come in, for whoever hasn't changed it.
-    init(_ names: [String], defaults: UserDefaults = .standard) {
+    init(
+        _ names: [String], defaults: UserDefaults = .standard,
+        isEmpty: @escaping @MainActor (String) -> Bool = { _ in false }
+    ) {
+        self.isEmpty = isEmpty
         self.defaults = defaults
         self.names = Self.merge(defaults.stringArray(forKey: Self.key) ?? [], with: names)
         switches = Dictionary(
@@ -21,8 +27,14 @@ final class SectionOrder {
             })
     }
 
+    /// The ones settings lists.
+    var listed: [String] { names.filter { !isEmpty($0) } }
+
     /// The ones on the panel.
-    var shown: [String] { names.filter(isShown) }
+    var shown: [String] { listed.filter(isShown) }
+
+    /// The ones that aren't hidden. An empty one is among them, since it only finds out by looking.
+    var awake: Set<String> { Set(names.filter(isShown)) }
 
     func isShown(_ name: String) -> Bool { switches[name]?.isOn ?? true }
 

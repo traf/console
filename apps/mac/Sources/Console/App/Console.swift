@@ -6,6 +6,7 @@ import Stim
 import Storage
 import SwiftUI
 import Tools
+import Usage
 
 /// The menu bar app. Its panel is a `MenuBarExtra` window, so macOS places it, highlights the icon while it's
 /// open and closes it on a click elsewhere, the same as its own menu bar items.
@@ -17,7 +18,7 @@ struct ConsoleApp: App {
         MenuBarExtra {
             Root(
                 utilities: console.utilities, login: console.login, updater: console.updater, guide: console.guide,
-                hotkey: console.hotkey)
+                hotkey: console.hotkey, phone: console.phone)
         } label: {
             MenuBarIcon(utilities: console.utilities)
         }
@@ -29,7 +30,7 @@ struct ConsoleApp: App {
 final class Console: NSObject, NSApplicationDelegate {
     /// Every utility, in panel order. Adding one is a module under `Sources/Utilities` plus a line here. Made on
     /// first use, after the check below, so a copy that steps aside never starts anything.
-    lazy var utilities: [any Utility] = [Stim(), Tools(), Hide(), Activity(), Storage()]
+    lazy var utilities: [any Utility] = [Stim(), Tools(), Hide(), Activity(), Usage(), Storage()]
     lazy var login = Login()
     lazy var updater = Updater(
         host: .init(
@@ -40,6 +41,7 @@ final class Console: NSObject, NSApplicationDelegate {
             quit: { [unowned self] in await quit() }))
     lazy var guide = Guide()
     lazy var hotkey = Hotkey()
+    lazy var phone = Phone(remote: Remote(stim: utilities.first { $0 is Stim }!))
     /// One for every card with live video.
     private lazy var stages = utilities.flatMap(\.cards).compactMap(\.video).map { Stage($0) }
 
@@ -59,6 +61,7 @@ final class Console: NSObject, NSApplicationDelegate {
         Permission.presenter = guide
         Scripting.utilities = utilities
         _ = stages
+        phone.resume()
         hotkey.start { [guide] in
             if let close = guide.closePanel { close() } else { MenuBarItem.open() }
         }

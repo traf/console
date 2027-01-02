@@ -6,6 +6,7 @@ import SwiftUI
 struct HomePage: View {
     let utilities: [any Utility]
     let sections: Sections
+    let phone: Phone
     let openSettings: () -> Void
     @Environment(\.look) private var look
     @Environment(\.page) private var page
@@ -15,7 +16,7 @@ struct HomePage: View {
             if shown.isEmpty { nothing } else { stack }
         }
         // A hidden section reads nothing.
-        .onChange(of: Set(sections.names)) { before, now in
+        .onChange(of: sections.order.awake) { before, now in
             for utility in utilities where before.contains(utility.name) != now.contains(utility.name) {
                 if now.contains(utility.name) { utility.panelDidOpen() } else { utility.panelDidClose() }
             }
@@ -33,18 +34,20 @@ struct HomePage: View {
         ) {
             ForEach(shown, id: \.self) { index in
                 let utility = utilities[index], isLifted = sections.lifted?.name == utility.name
-                UtilitySection(utility: utility, sections: sections)
-                    .background {
-                        look.card.fill(Theme.Palette.lifted).padding(-Theme.Space.compact)
-                            .opacity(isLifted ? 1 : 0)
-                    }
-                    .opacity(sections.lifted == nil || isLifted ? 1 : Theme.Palette.behind)
-                    .zIndex(sections.top == utility.name ? 1 : 0)
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.size.height
-                    } action: {
-                        sections.measure(utility.name, height: $0)
-                    }
+                UtilitySection(
+                    utility: utility, sections: sections, phone: utility.name == phone.section ? phone : nil
+                )
+                .background {
+                    look.card.fill(Theme.Palette.lifted).padding(-Theme.Space.compact)
+                        .opacity(isLifted ? 1 : 0)
+                }
+                .opacity(sections.lifted == nil || isLifted ? 1 : Theme.Palette.behind)
+                .zIndex(sections.top == utility.name ? 1 : 0)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.height
+                } action: {
+                    sections.measure(utility.name, height: $0)
+                }
             }
         }
     }

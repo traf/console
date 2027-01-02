@@ -8,6 +8,9 @@ enum Appearance: String, DropdownChoice {
 
     static let key = "appearance"
 
+    /// For what isn't a view.
+    static var picked: Appearance { UserDefaults.standard.string(forKey: key).flatMap(Appearance.init) ?? .system }
+
     var icon: Icon {
         switch self {
         case .system: .contrast
